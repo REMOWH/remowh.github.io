@@ -1,0 +1,1452 @@
+<style>
+  .wh-container {
+    background: #151128;
+    border: 1px solid rgba(99, 0, 204, 0.3);
+    padding: 0px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(99, 0, 204, 0.15);
+    max-width: 790px;
+    width: 100%;
+    color: #ffffff;
+  }
+  .wh-container h2 {
+    color: #ffffff;
+    margin-top: 0;
+    text-align: center;
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+  }
+  
+  /* Selector de tipos de visita */
+  .wh-visit-types {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 15px;
+  }
+  .wh-btn-type {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(99, 0, 204, 0.4);
+    color: #b4aed0;
+    padding: 10px 6px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+  }
+  .wh-btn-type:hover {
+    background: rgba(168, 85, 247, 0.15);
+    color: #fff;
+  }
+  .wh-btn-type.active {
+    background: #7e1ae6;
+    color: #ffffff;
+    border-color: #a855f7;
+    box-shadow: 0 0 12px rgba(126, 26, 230, 0.5);
+  }
+
+  .wh-btn {
+    background-color: var(--primary, #7e1ae6);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    width: 100%;
+    font-size: 15px;
+    margin-top: 10px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .wh-btn:hover {
+    background-color: var(--primary-dark, #6300CC);
+  }
+  .wh-btn.btn-capture {
+    background-color: #7e1ae6;
+    margin-bottom: 15px;
+  }
+  .wh-btn.btn-capture:hover {
+    background-color: #6300CC;
+  }
+  .wh-btn.btn-copy {
+    background-color: #7e1ae6;
+  }
+  .wh-btn.btn-copy:hover {
+    background-color: #6300CC;
+  }
+  .wh-btn.btn-whatsapp {
+    background-color: #25d366;
+  }
+  .wh-btn.btn-whatsapp:hover {
+    background-color: #128c7e;
+  }
+  #whStatus {
+    font-weight: bold;
+    color: #a855f7;
+    margin: 0px 0;
+    min-height: 0px;
+    text-align: center;
+  }
+  .wh-debug-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px dashed rgba(99, 0, 204, 0.5);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 15px;
+    font-size: 13px;
+  }
+  .wh-debug-box div {
+    margin-bottom: 6px;
+  }
+  .wh-debug-box strong {
+    color: #a855f7;
+  }
+  .wh-config-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(168, 85, 247, 0.4);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 15px;
+    font-size: 13px;
+  }
+  .wh-config-box label {
+    display: block;
+    color: #a855f7;
+    font-weight: bold;
+    margin-bottom: 4px;
+    margin-top: 8px;
+  }
+  .wh-config-box label:first-child {
+    margin-top: 0;
+  }
+  .wh-config-box input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid rgba(99, 0, 204, 0.3);
+    border-radius: 6px;
+    box-sizing: border-box;
+    font-size: 13px;
+    background: rgba(255,255,255,0.05);
+    color: #fff;
+    outline: none;
+  }
+  .wh-config-box input:focus {
+    border-color: #a855f7;
+    box-shadow: 0 0 8px rgba(168, 85, 247, 0.3);
+  }
+  .wh-config-box input[readonly] {
+    cursor: default;
+    background: rgba(255,255,255,0.02);
+  }
+  .wh-container textarea {
+    width: 100%;
+    height: 300px;
+    padding: 12px;
+    border: 1px solid rgba(99, 0, 204, 0.3);
+    border-radius: 10px;
+    box-sizing: border-box;
+    font-size: 14px;
+    resize: vertical;
+    background: rgba(255,255,255,0.05);
+    color: #fff;
+    outline: none;
+  }
+  .wh-container textarea:focus {
+    border-color: #a855f7;
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.3);
+  }
+
+  /* ===== Captura directa desde Habi (sin OCR) ===== */
+  .whn-panel { background: rgba(99, 0, 204, 0.10); border: 1px solid rgba(168, 85, 247, 0.45); border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+  .whn-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .whn-mini { flex: 1; min-width: 150px; background: rgba(30, 27, 75, 0.6); border: 1px solid rgba(139, 92, 246, 0.5); color: #e9defa; padding: 9px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: all 0.2s ease; }
+  .whn-mini:hover { background: rgba(88, 28, 135, 0.7); }
+  .wh-container textarea#whnPegar { height: 56px; margin-top: 8px; font-size: 13px; }
+  .whn-selector { display: none; margin-top: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(139,92,246,0.4); border-radius: 10px; padding: 10px; }
+  .whn-sel-titulo { font-size: 0.8rem; font-weight: 700; color: #d8b4fe; margin-bottom: 8px; }
+  .whn-sel-btn { display: block; width: 100%; text-align: left; margin-bottom: 6px; padding: 9px 10px; border-radius: 8px; border: 1px solid rgba(139,92,246,0.5); background: rgba(30,27,75,0.7); color: #f3f0fc; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+  .whn-sel-btn:hover { background: rgba(124,58,237,0.5); }
+  .whn-install { display: none; margin-top: 10px; background: rgba(255,255,255,0.04); border: 1px dashed rgba(168,85,247,0.55); border-radius: 10px; padding: 12px; font-size: 0.78rem; line-height: 1.5; color: #d9d2ea; }
+  .whn-install.open { display: block; }
+  .whn-install ol { margin: 0 0 8px 18px; padding: 0; }
+  a.whn-bm { display: inline-block; background: linear-gradient(135deg, #7e1ae6, #6300CC); color: #fff; padding: 9px 16px; border-radius: 10px; font-weight: 800; text-decoration: none; cursor: grab; border: 1px solid rgba(255,255,255,0.35); margin: 4px 0 8px 0; }
+  .wh-container textarea#whnBmCode { height: 70px; font-size: 11px; margin-top: 4px; }
+  .whn-checklist { display: none; margin-top: 10px; border-radius: 10px; padding: 10px; font-size: 0.8rem; background: rgba(0,0,0,0.25); border: 1px solid rgba(139,92,246,0.35); }
+  .whn-banner { font-weight: 800; margin-bottom: 8px; padding: 8px 10px; border-radius: 8px; }
+  .whn-banner.ok { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); }
+  .whn-banner.warn { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.45); }
+  .whn-item { padding: 2px 0; color: #e5def5; word-break: break-word; }
+  .whn-item.falta { color: #fbbf24; font-weight: 700; }
+  .whn-item.opcional { color: #8b88a0; }
+  details.whn-legacy { margin-bottom: 12px; color: #8b88a0; font-size: 0.78rem; }
+  details.whn-legacy summary { cursor: pointer; padding: 4px 0; }
+  .whn-mini.whn-full { display: block; width: 100%; }
+
+  /* ===== HABI UI v2: Whatshabi ===== */
+  .wh-container { background: var(--h-surface) !important; border: 1px solid var(--h-border) !important; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35) !important; color: var(--h-text) !important; max-width: 840px !important; padding: 26px 26px 30px !important; }
+  .wh-container h2 { color: #fff !important; font-size: 26px !important; }
+  .wh-btn-type { background: var(--h-surface2) !important; color: var(--h-text2) !important; border: 1.5px solid var(--h-border) !important; font-size: 13px !important; font-weight: 800 !important; padding: 13px 8px !important; }
+  .wh-btn-type:hover { background: #3b3170 !important; color: #fff !important; }
+  .wh-btn-type.active { background: var(--h-primary) !important; color: #fff !important; border-color: var(--h-accent) !important; box-shadow: none !important; }
+  .wh-config-box { background: var(--h-inset) !important; border: 1px solid var(--h-border) !important; }
+  .wh-config-box label { color: var(--h-accent) !important; font-size: 13px !important; font-weight: 700 !important; }
+  .wh-config-box input, .wh-container textarea { background: var(--h-inset) !important; color: #fff !important; border: 1.5px solid var(--h-border2) !important; font-size: 14px !important; }
+  .wh-config-box input[readonly] { color: var(--h-text2) !important; background: #211a3d !important; }
+  .wh-config-box input:focus, .wh-container textarea:focus { border-color: var(--h-accent) !important; box-shadow: 0 0 0 3px rgba(210, 184, 255, 0.35) !important; }
+  .wh-container input::placeholder, .wh-container textarea::placeholder { color: var(--h-text3) !important; opacity: 1 !important; }
+  .wh-container textarea#resultText { height: 280px !important; font-size: 14.5px !important; line-height: 1.55 !important; }
+  .wh-btn { font-size: 15px !important; font-weight: 800 !important; border-radius: 12px !important; box-shadow: none !important; }
+  .wh-btn.btn-copy { background: var(--h-primary) !important; color: #fff !important; border: 1px solid var(--h-accent) !important; }
+  .wh-btn.btn-copy:hover { background: var(--h-primary-h) !important; }
+  .wh-btn.btn-whatsapp { background: #128C7E !important; color: #fff !important; }
+  .wh-btn.btn-whatsapp:hover { background: #0f766b !important; }
+  #whStatus { color: var(--h-accent) !important; font-size: 14px !important; font-weight: 700 !important; }
+  .whn-panel { background: var(--h-inset) !important; border: 1px solid var(--h-border) !important; }
+  .whn-mini { background: var(--h-surface2) !important; color: #fff !important; border: 1.5px solid var(--h-border2) !important; font-size: 13.5px !important; padding: 11px 12px !important; }
+  .whn-mini:hover { background: var(--h-primary) !important; border-color: var(--h-accent) !important; }
+  .whn-install { background: var(--h-surface) !important; border: 1px dashed var(--h-border2) !important; color: var(--h-text2) !important; font-size: 13.5px !important; }
+  a.whn-bm { background: var(--h-primary) !important; border: 1px solid var(--h-accent) !important; }
+  .whn-checklist { background: var(--h-inset) !important; border: 1px solid var(--h-border) !important; font-size: 14px !important; }
+  .whn-banner { font-size: 14px !important; }
+  .whn-banner.ok { background: rgba(74, 222, 128, 0.14) !important; color: #86efac !important; border-color: #2f8f5b !important; }
+  .whn-banner.warn { background: rgba(251, 191, 36, 0.14) !important; color: #fde08a !important; border-color: #b9891a !important; }
+  .whn-item { color: var(--h-text) !important; }
+  .whn-item.falta { color: #fde08a !important; }
+  .whn-item.opcional { color: var(--h-text3) !important; }
+  .whn-selector { background: var(--h-surface) !important; border: 1px solid var(--h-border2) !important; }
+  .whn-sel-titulo { color: var(--h-accent) !important; }
+  .whn-sel-btn { background: var(--h-surface2) !important; color: #fff !important; border: 1.5px solid var(--h-border2) !important; font-size: 13.5px !important; }
+  .whn-sel-btn:hover { background: var(--h-primary) !important; }
+  details.whn-det { background: var(--h-inset); border: 1px solid var(--h-border); border-radius: 12px; margin-bottom: 16px; }
+  details.whn-det > summary { cursor: pointer; padding: 11px 14px; font-size: 13.5px; font-weight: 700; color: var(--h-text2); list-style: none; }
+  details.whn-det > summary::before { content: '▸ '; color: var(--h-accent); }
+  details.whn-det[open] > summary::before { content: '▾ '; }
+  details.whn-det .wh-debug-box { margin: 0 !important; border: 0 !important; border-top: 1px solid var(--h-border) !important; border-radius: 0 0 12px 12px !important; background: transparent !important; font-size: 13.5px !important; }
+  details.whn-det .wh-debug-box strong { color: var(--h-accent) !important; }
+  .wh-debug-box div { color: var(--h-text) !important; }
+</style>
+
+<div class="wh-container">
+  <h2>Generador De Mensajes Habi 💜</h2>
+
+  <!-- Botones de selección de tipo de visita -->
+  <div class="wh-visit-types">
+    <button class="wh-btn-type active" id="btnTypeVirtual" onclick="seleccionarTipoVisita('VIRTUAL')">VISITA VIRTUAL</button>
+    <button class="wh-btn-type" id="btnTypeAutovisita" onclick="seleccionarTipoVisita('AUTOVISITA')">AUTOVISITA</button>
+    <button class="wh-btn-type" id="btnTypePresencial" onclick="seleccionarTipoVisita('PRESENCIAL')">VISITA PRESENCIAL</button>
+  </div>
+  
+  <div class="wh-config-box">
+    <div style="display: flex; gap: 10px; margin-bottom: 6px;">
+      <div style="flex: 1;">
+        <label for="cfgInspectorName">Nombre del Inspector:</label>
+        <input type="text" id="cfgInspectorName" placeholder="Ej: Tu Nombre y Apellido" oninput="guardarConfiguracionUsuario()">
+      </div>
+      <div style="flex: 1;">
+        <label for="cfgInspectorEmail">Correo (para tu Google Calendar):</label>
+        <input type="email" id="cfgInspectorEmail" placeholder="tu.nombre@habi.co" oninput="guardarConfiguracionUsuario()">
+      </div>
+    </div>
+    
+    <label for="cfgMeetUrl" id="lblMeetUrl">Enlace de Google Meet:</label>
+    <input type="text" id="cfgMeetUrl" placeholder="Se genera automáticamente al capturar la visita..." readonly>
+  </div>
+
+  <div class="whn-panel">
+    <button type="button" class="whn-mini whn-full" onclick="document.getElementById('whnInstalar').classList.toggle('open')">⚙️ Instalar botón en Habi (1 vez)</button>
+
+    <div id="whnSelector" class="whn-selector"></div>
+
+    <div id="whnInstalar" class="whn-install">
+      <strong>Instalación (una sola vez):</strong> <span style="color:#fbbf24;">si ya tenías el marcador anterior, bórralo y crea este.</span>
+      <ol>
+        <li>Muestra tu barra de marcadores (Ctrl+Shift+B).</li>
+        <li>Arrastra este botón a la barra de marcadores:<br>
+          <a id="whnBmLink" class="whn-bm" href="#">💜 → WhatsHabi</a></li>
+        <li>Si no te deja arrastrarlo: copia el código, crea un marcador nuevo (clic derecho en la barra → Añadir página), ponle el nombre <b>💜 → WhatsHabi</b> y pega el código en la URL.</li>
+      </ol>
+      <textarea id="whnBmCode" readonly placeholder="Generando el código del marcador..."></textarea>
+      <button type="button" class="whn-mini" onclick="whnCopiarCodigoMarcador(this)">📋 Copiar código del marcador</button>
+      <div style="margin-top:8px;"><strong>Uso diario:</strong> abre Habi, pulsa el marcador <b>💜 → WhatsHabi</b> y elige la visita. Los datos pasan solos a esta página y toda tu agenda se carga en la pestaña <b>Carpetas</b> (si estás en otra pestaña, se cargan al volver). <b>No compartas tu marcador</b>: cada inspector debe instalar el suyo desde su propia página de WhatsHabi.</div>
+    </div>
+
+    <div id="whnChecklist" class="whn-checklist"></div>
+  </div>
+  
+  <div id="whStatus"></div>
+
+  <details class="whn-det"><summary>Ver datos capturados (detalle)</summary>
+  <div class="wh-debug-box">
+    <div><strong>🔢 NID extraído:</strong> <span id="dbgNid">-</span></div>
+    <div><strong>👤 Cliente extraído:</strong> <span id="dbgCliente">-</span></div>
+    <div><strong>📞 Teléfono extraído:</strong> <span id="dbgTelefono">-</span></div>
+    <div><strong>📅 Fecha detectada:</strong> <span id="dbgFecha">-</span></div>
+    <div><strong>⏰ Hora extraída:</strong> <span id="dbgHora">-</span></div>
+    <div><strong>🏡 Conjunto extraído:</strong> <span id="dbgConjunto">-</span></div>
+    <div><strong>#️⃣ Torre/Apto extraído:</strong> <span id="dbgTorreApto">-</span></div>
+  </div>
+  </details>
+
+  <textarea id="resultText" placeholder="El mensaje generado aparecerá aquí..."></textarea>
+  <button class="wh-btn btn-copy" onclick="copiarMensaje()">📋 Copiar Mensaje</button>
+  <button class="wh-btn btn-whatsapp" onclick="enviarWhatsApp()">📲 Enviar por WhatsApp</button>
+</div>
+
+<canvas id="canvasFull" style="display:none;"></canvas>
+<canvas id="canvasColIzquierda" style="display:none;"></canvas>
+<canvas id="canvasColDerecha" style="display:none;"></canvas>
+
+<script>
+  let telefonoExtraido = "";
+  let tipoVisitaSeleccionada = "VIRTUAL";
+  let datosUltimoEscaneo = null;
+
+  function seleccionarTipoVisita(tipo) {
+    tipoVisitaSeleccionada = tipo;
+    
+    document.getElementById('btnTypeVirtual').classList.remove('active');
+    document.getElementById('btnTypeAutovisita').classList.remove('active');
+    document.getElementById('btnTypePresencial').classList.remove('active');
+
+    if (tipo === 'VIRTUAL' || tipo === 'AUTOVISITA') {
+      if (tipo === 'VIRTUAL') document.getElementById('btnTypeVirtual').classList.add('active');
+      if (tipo === 'AUTOVISITA') document.getElementById('btnTypeAutovisita').classList.add('active');
+      
+      document.getElementById('cfgMeetUrl').style.display = 'block';
+      document.getElementById('lblMeetUrl').style.display = 'block';
+    } else if (tipo === 'PRESENCIAL') {
+      document.getElementById('btnTypePresencial').classList.add('active');
+      document.getElementById('cfgMeetUrl').style.display = 'none';
+      document.getElementById('lblMeetUrl').style.display = 'none';
+    }
+
+    if (datosUltimoEscaneo) {
+      generarTextoMensaje();
+    }
+  }
+
+  function cargarConfiguracionUsuario() {
+    const nombreGuardado = localStorage.getItem('wh_inspector_name');
+    if (nombreGuardado !== null && nombreGuardado.trim() !== "") {
+      document.getElementById('cfgInspectorName').value = nombreGuardado;
+    } else {
+      document.getElementById('cfgInspectorName').value = "";
+    }
+
+    const emailGuardado = localStorage.getItem('wh_inspector_email');
+    if (emailGuardado !== null && emailGuardado.trim() !== "") {
+      document.getElementById('cfgInspectorEmail').value = emailGuardado;
+    } else {
+      try {
+        if (typeof google !== 'undefined' && google.script && google.script.run) {
+          google.script.run.withSuccessHandler(function (info) {
+            if (info && info.email) {
+              const inp = document.getElementById('cfgInspectorEmail');
+              if (inp && !inp.value) {
+                inp.value = info.email;
+                localStorage.setItem('wh_inspector_email', info.email);
+              }
+            }
+          }).obtenerUsuarioActual();
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById('cfgMeetUrl').value = "";
+  }
+
+  function guardarConfiguracionUsuario() {
+    const nombre = document.getElementById('cfgInspectorName').value;
+    localStorage.setItem('wh_inspector_name', nombre);
+    const email = document.getElementById('cfgInspectorEmail').value;
+    localStorage.setItem('wh_inspector_email', email);
+  }
+
+  window.addEventListener('DOMContentLoaded', cargarConfiguracionUsuario);
+
+  function resetWhatshabi() {
+    document.getElementById('resultText').value = '';
+    document.getElementById('whStatus').innerText = '';
+    document.getElementById('dbgNid').innerText = '-';
+    document.getElementById('dbgCliente').innerText = '-';
+    document.getElementById('dbgTelefono').innerText = '-';
+    document.getElementById('dbgFecha').innerText = '-';
+    document.getElementById('dbgHora').innerText = '-';
+    document.getElementById('dbgConjunto').innerText = '-';
+    document.getElementById('dbgTorreApto').innerText = '-';
+    document.getElementById('cfgMeetUrl').value = '';
+    datosUltimoEscaneo = null;
+  }
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'WHATSHABI_IMAGE_READY') {
+      procesarCapturaBase64(event.data.imageData);
+    }
+  });
+
+  function iniciarEscaneoVentanaEmergente() {
+    document.getElementById('cfgMeetUrl').value = "";
+
+    const whStatus = document.getElementById('whStatus');
+    whStatus.innerText = "Abriendo ventana de selección de pestaña...";
+
+    const popupHTML = `
+      <!DOCTYPE html>
+      <html lang="es">
+      <head>
+        <meta charset="UTF-8">
+        <title>Seleccionar Pestaña</title>
+        <style>
+          body { 
+            background: #0b0914; 
+            color: #fff; 
+            font-family: 'Plus Jakarta Sans', sans-serif, system-ui; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            height: 100vh; 
+            margin: 0; 
+            padding: 20px; 
+            box-sizing: border-box; 
+            text-align: center; 
+          }
+          h3 { color: #a855f7; margin: 0 0 8px 0; font-size: 1.1rem; }
+          p { color: #8b88a0; font-size: 0.85rem; margin: 0; }
+        </style>
+      </head>
+      <body>
+        <h3>Selecciona la pestaña a escanear</h3>
+        <p>Selecciona la ventana de la cual tomarás la información...</p>
+        <script>
+          async function capturar() {
+            try {
+              const stream = await navigator.mediaDevices.getDisplayMedia({
+                video: { displaySurface: "browser", width: { ideal: 3840 }, height: { ideal: 2160 } },
+                audio: false
+              });
+
+              const video = document.createElement('video');
+              video.srcObject = stream;
+
+              video.onloadedmetadata = async () => {
+                await video.play();
+
+                const canvas = document.createElement('canvas');
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                const ctx = canvas.getContext('2d');
+
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                stream.getTracks().forEach(track => track.stop());
+
+                const imgUrl = canvas.toDataURL('image/png');
+
+                if (window.opener) {
+                  window.opener.postMessage({ type: 'WHATSHABI_IMAGE_READY', imageData: imgUrl }, '*');
+                }
+                
+                setTimeout(() => window.close(), 300);
+              };
+            } catch (err) {
+              console.warn("Captura cancelada:", err);
+              window.close();
+            }
+          }
+          window.onload = capturar;
+        <\/script>
+      </body>
+      </html>
+    `;
+
+    const width = 500;
+    const height = 400;
+    const left = Math.max(0, (screen.width - width) / 2);
+    const top = Math.max(0, (screen.height - height) / 2);
+
+    const popup = window.open("", "_blank", `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=no`);
+    if (popup) {
+      popup.document.write(popupHTML);
+      popup.document.close();
+    } else {
+      alert("Por favor permite las ventanas emergentes (pop-ups) en tu navegador para realizar la captura.");
+      whStatus.innerText = "Por favor permite los pop-ups en tu navegador.";
+    }
+  }
+
+  async function procesarCapturaBase64(dataUrl) {
+    const whStatus = document.getElementById('whStatus');
+    whStatus.innerText = "Procesando imagen capturada...";
+
+    const img = new Image();
+    img.onload = async () => {
+      const canvasFull = document.getElementById('canvasFull');
+      canvasFull.width = img.width;
+      canvasFull.height = img.height;
+      const ctxFull = canvasFull.getContext('2d');
+      ctxFull.drawImage(img, 0, 0);
+
+      const baseCardX = canvasFull.width * 0.49;
+      const baseCardY = canvasFull.height * 0.25;
+      const baseCardW = canvasFull.width * 0.49;
+      const baseCardH = canvasFull.height * 0.65;
+
+      const scaleFactor = 3;
+
+      const canvasIzq = document.getElementById('canvasColIzquierda');
+      const wIzq = baseCardW * 0.52;
+      canvasIzq.width = wIzq * scaleFactor;
+      canvasIzq.height = baseCardH * scaleFactor;
+      const ctxIzq = canvasIzq.getContext('2d');
+      ctxIzq.imageSmoothingEnabled = true;
+      ctxIzq.imageSmoothingQuality = 'high';
+      ctxIzq.drawImage(canvasFull, baseCardX, baseCardY, wIzq, baseCardH, 0, 0, canvasIzq.width, canvasIzq.height);
+
+      const canvasDer = document.getElementById('canvasColDerecha');
+      const xDer = baseCardX + (baseCardW * 0.48);
+      const wDer = baseCardW * 0.52;
+      canvasDer.width = wDer * scaleFactor;
+      canvasDer.height = baseCardH * scaleFactor;
+      const ctxDer = canvasDer.getContext('2d');
+      ctxDer.imageSmoothingEnabled = true;
+      ctxDer.imageSmoothingQuality = 'high';
+      ctxDer.drawImage(canvasFull, xDer, baseCardY, wDer, baseCardH, 0, 0, canvasDer.width, canvasDer.height);
+
+      whStatus.innerText = "Escaneando columna izquierda (Conjunto / Apto)...";
+      const worker = await Tesseract.createWorker('spa');
+      
+      const resIzq = await worker.recognize(canvasIzq.toDataURL('image/png'));
+      
+      whStatus.innerText = "Escaneando columna derecha (Fecha y hora / Cliente / Teléfono)...";
+      const resDer = await worker.recognize(canvasDer.toDataURL('image/png'));
+      
+      await worker.terminate();
+
+      whStatus.innerText = "¡Procesado exitoso!";
+      procesarTextoSeparado(resIzq.data.text, resDer.data.text);
+    };
+    img.src = dataUrl;
+  }
+
+  function procesarTextoSeparado(textoIzquierda, textoDerecha) {
+    let nid = "";
+    let conjunto = "";
+    let torreApto = "";
+    let cliente = "";
+    let hora = "";
+    let fecha = "";
+    let telefono = "";
+
+    const limpiar = str => str.replace(/\|/g, '').replace(/,/g, '.').replace(/\s+/g, ' ').trim();
+    const esEtiqueta = str => /^(conjunto|cliente|dirección|torre|apto|teléfono|telefono|ciudad|municipio|comentarios|nid|fecha\s*y\s*hora|fecha|hora)/i.test(str);
+
+    const lineasIzq = textoIzquierda.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+    const lineasDer = textoDerecha.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+    const textoCompleto = (textoDerecha + "\n" + textoIzquierda).replace(/\|/g, '/');
+
+    // Tabla de conversión de meses para el formato exacto de Habi (DD/Mes/AAAA)
+    const mapaMeses = {
+      ene: "01", feb: "02", mar: "03", abr: "04", may: "05", jun: "06",
+      jul: "07", ago: "08", sep: "09", oct: "10", nov: "11", dic: "12"
+    };
+
+    // 1. Detección directa del formato Habi: "09/Nov/2026 08:30 am"
+    const regexHabi = /(\d{1,2})\s*[\/\-]\s*([a-zA-Z]{3,4})[a-zA-Z]*\s*[\/\-]\s*(\d{4})\s+(\d{1,2}:\d{2}\s*(?:am|pm)?)/i;
+    const matchHabi = textoCompleto.match(regexHabi);
+
+    if (matchHabi) {
+      const dia = String(matchHabi[1]).padStart(2, '0');
+      const mesNombre = matchHabi[2].toLowerCase().substring(0, 3);
+      const mes = mapaMeses[mesNombre] || "01";
+      const anio = matchHabi[3];
+
+      fecha = `${dia}/${mes}/${anio}`;
+      hora = matchHabi[4].trim();
+    } else {
+      // Búsqueda específica tras la etiqueta "Fecha y hora"
+      for (let i = 0; i < lineasDer.length; i++) {
+        if (/fecha\s*y\s*hora/i.test(lineasDer[i])) {
+          let textoLinea = lineasDer[i].replace(/fecha\s*y\s*hora/gi, '').trim();
+          if (!textoLinea && i + 1 < lineasDer.length) {
+            textoLinea = lineasDer[i + 1].replace(/\|/g, '/').trim();
+          }
+
+          const m = textoLinea.match(/(\d{1,2})\s*[\/\-]\s*([a-zA-Z]{3,4})[a-zA-Z]*\s*[\/\-]\s*(\d{4})/i);
+          if (m) {
+            const d = String(m[1]).padStart(2, '0');
+            const mn = m[2].toLowerCase().substring(0, 3);
+            fecha = `${d}/${mapaMeses[mn] || '01'}/${m[3]}`;
+          }
+
+          const mH = textoLinea.match(/\d{1,2}:\d{2}\s*(?:am|pm)?/i);
+          if (mH) hora = mH[0].trim();
+          break;
+        }
+      }
+
+      // Si aún no detectó hora o fecha numérica estándar
+      if (!hora) {
+        const mH = textoCompleto.match(/\b\d{1,2}:\d{2}\s*(?:am|pm)?\b/i);
+        if (mH) hora = mH[0].trim();
+      }
+      if (!fecha) {
+        const mF = textoCompleto.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})\b/);
+        if (mF) fecha = `${String(mF[1]).padStart(2, '0')}/${String(mF[2]).padStart(2, '0')}/${mF[3]}`;
+      }
+    }
+
+    // Extracción de Cliente y Teléfono
+    for (let i = 0; i < lineasDer.length; i++) {
+      if (/cliente/i.test(lineasDer[i]) && !/teléfono|telefono/i.test(lineasDer[i])) {
+        if (i + 1 < lineasDer.length && !esEtiqueta(lineasDer[i + 1])) {
+          cliente = limpiar(lineasDer[i + 1].replace(/\b\d+\b/g, ''));
+        }
+      }
+
+      if (/teléfono|telefono|celular|tel/i.test(lineasDer[i])) {
+        if (i + 1 < lineasDer.length && !esEtiqueta(lineasDer[i + 1])) {
+          telefono = lineasDer[i + 1].replace(/\D/g, '');
+        } else {
+          telefono = lineasDer[i].replace(/\D/g, '');
+        }
+      }
+    }
+
+    if (!telefono || telefono.length < 7) {
+      const matchTel = textoDerecha.match(/\b3\d{9}\b/g);
+      if (matchTel) {
+        telefono = matchTel[0];
+      }
+    }
+
+    telefonoExtraido = telefono;
+
+    // Extracción estricta del NID
+    for (let i = 0; i < lineasIzq.length; i++) {
+      if (/^nid\b/i.test(lineasIzq[i])) {
+        if (i + 1 < lineasIzq.length && !esEtiqueta(lineasIzq[i + 1])) {
+          const matchNum = lineasIzq[i + 1].match(/\b\d{8,12}\b/);
+          if (matchNum) {
+            nid = matchNum[0];
+          } else {
+            nid = lineasIzq[i + 1].replace(/\D/g, '');
+          }
+        } else {
+          const matchNum = lineasIzq[i].match(/\b\d{8,12}\b/);
+          if (matchNum) nid = matchNum[0];
+        }
+        break;
+      }
+    }
+
+    // Extracción de Conjunto
+    for (let i = 0; i < lineasIzq.length; i++) {
+      if (/conjunto/i.test(lineasIzq[i])) {
+        if (i + 1 < lineasIzq.length && !esEtiqueta(lineasIzq[i + 1])) {
+          conjunto = limpiar(lineasIzq[i + 1]);
+        }
+      }
+    }
+
+    // Extracción de Torre-apto
+    for (let i = 0; i < lineasIzq.length; i++) {
+      if (/torre-apto|torre\s*apto|torre|apto/i.test(lineasIzq[i]) && !/conjunto/i.test(lineasIzq[i])) {
+        let textoDir = "";
+        
+        if (i + 1 < lineasIzq.length && !esEtiqueta(lineasIzq[i + 1])) {
+          textoDir = lineasIzq[i + 1].trim();
+          if (i + 2 < lineasIzq.length && !esEtiqueta(lineasIzq[i + 2])) {
+            textoDir += " " + lineasIzq[i + 2].trim();
+          }
+        } 
+        else if (/\d+/i.test(lineasIzq[i]) && !/torre-apto|torre\s*apto/i.test(lineasIzq[i])) {
+          textoDir = lineasIzq[i].trim();
+        }
+
+        if (textoDir) {
+          torreApto = limpiar(textoDir);
+          break;
+        }
+      }
+    }
+
+    if (!torreApto) {
+      for (let i = 0; i < lineasIzq.length; i++) {
+        if (/(torre|apto|casa|int)\s*\d+|\d+-\d+/i.test(lineasIzq[i]) && !esEtiqueta(lineasIzq[i])) {
+          torreApto = limpiar(lineasIzq[i]);
+          break;
+        }
+      }
+    }
+
+    if (conjunto) conjunto = conjunto.replace(/\s+[a-zA-Z]$/, '').trim();
+    if (cliente) cliente = cliente.replace(/\b\d+\b/g, '').trim();
+
+    datosUltimoEscaneo = { nid, conjunto, torreApto, cliente, hora, telefono };
+
+    document.getElementById('dbgNid').innerText = nid || "(No detectado)";
+    document.getElementById('dbgCliente').innerText = cliente || "(No detectado)";
+    document.getElementById('dbgTelefono').innerText = telefono || "(No detectado)";
+    document.getElementById('dbgFecha').innerText = fecha || "(Hoy)";
+    document.getElementById('dbgHora').innerText = hora || "(No detectada)";
+    document.getElementById('dbgConjunto').innerText = conjunto || "(No detectado)";
+    document.getElementById('dbgTorreApto').innerText = torreApto || "(No detectado)";
+
+    generarTextoMensaje();
+
+    // Crear la sala en Calendar pasando NID, hora y fecha exacta escaneada
+    const inputMeet = document.getElementById('cfgMeetUrl');
+    if ((tipoVisitaSeleccionada === 'VIRTUAL' || tipoVisitaSeleccionada === 'AUTOVISITA') && inputMeet.value.trim() === "") {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        document.getElementById('whStatus').innerText = "Creando sala oficial en Google Meet a la fecha/hora exacta...";
+        const emailInsp = (document.getElementById('cfgInspectorEmail') ? document.getElementById('cfgInspectorEmail').value.trim() : '');
+        google.script.run
+          .withSuccessHandler(function(enlaceOficial) {
+            if (enlaceOficial) {
+              inputMeet.value = enlaceOficial;
+              document.getElementById('whStatus').innerText = "¡Sala oficial creada en tu Google Calendar!";
+              generarTextoMensaje();
+            } else {
+              document.getElementById('whStatus').innerText = "¡Procesado exitoso!";
+            }
+          })
+          .withFailureHandler(function(err) {
+            console.error(err);
+            document.getElementById('whStatus').innerText = "¡Procesado exitoso!";
+          })
+          .crearReunionMeetOficial(nid, hora, fecha, emailInsp);
+      }
+    }
+  }
+
+  function generarTextoMensaje() {
+    if (!datosUltimoEscaneo) return;
+
+    const { conjunto, torreApto, cliente, hora } = datosUltimoEscaneo;
+    const inspectorNombre = document.getElementById('cfgInspectorName').value.trim() || "";
+    const meetUrl = document.getElementById('cfgMeetUrl').value.trim() || "[Generando sala oficial de Google Meet...]";
+    const saludo = cliente ? `Hola 👋🏻 ${cliente}` : `Hola 👋🏻`;
+
+    let mensaje = "";
+
+    if (tipoVisitaSeleccionada === 'VIRTUAL') {
+      mensaje = `${saludo}
+
+Mi nombre es *${inspectorNombre}*, Inspector de Remodelaciones de Habi💜.
+
+Estamos muy felices de poder conocer tu inmueble, por eso quisiera *CONFIRMAR* la visita técnica *VIRTUAL* programada:
+
+⏰ Hora: ${hora}
+🏡 Conjunto: ${conjunto}
+#️⃣ Torre / Casa / Apto: ${torreApto}
+
+✅ Durante la visita realizaremos una videollamada por *Google Meet*, en la cual revisaremos todo el inmueble, incluyendo contadores de servicios públicos, parqueadero y/o depósito. 
+
+Te comparto a continuación el enlace de Google Meet para realizar la visita técnica:
+
+🔗 *${meetUrl}*
+
+Por favor, ten en cuenta que podré esperar hasta 20 minutos. Esto nos permitirá garantizar una visita óptima y efectiva.
+
+Agradezco tu tiempo y colaboración.
+
+ ¡Nos vemos pronto! 💜`;
+    } else if (tipoVisitaSeleccionada === 'AUTOVISITA') {
+      mensaje = `${saludo}
+
+Mi nombre es *${inspectorNombre}*, Inspector de Remodelaciones de Habi💜.
+
+Estamos muy felices de poder conocer tu inmueble, por eso quisiera *CONFIRMAR* la visita técnica *AUTOVISITA* programada:
+
+⏰ Hora: ${hora}
+🏡 Conjunto: ${conjunto}
+#️⃣ Torre / Casa / Apto: ${torreApto}
+
+✅ Durante la visita realizaremos una videollamada por *Google Meet*, en la cual revisaremos todo el inmueble, incluyendo parqueadero y/o depósito. 
+
+Te comparto a continuación el enlace de Google Meet para realizar la visita técnica:
+
+🔗 *${meetUrl}*
+
+Por favor, ten en cuenta que podré esperar hasta 10 minutos. Esto nos permitirá garantizar una visita óptima y efectiva.
+
+Agradezco tu tiempo y colaboración.
+
+ ¡Nos vemos pronto! 💜`;
+    } else if (tipoVisitaSeleccionada === 'PRESENCIAL') {
+      mensaje = `${saludo}
+
+Mi nombre es *${inspectorNombre}*, Inspector de Remodelaciones de Habi💜.
+
+Estamos muy felices de poder conocer tu inmueble, por eso quisiera *CONFIRMAR* la visita técnica *PRESENCIAL* programada para *mañana*:
+
+⏰ Hora: ${hora}
+🏡 Conjunto: ${conjunto}
+#️⃣ Torre / Casa / Apto: ${torreApto}
+
+✅ Durante la visita realizaremos la revisión completa del inmueble. Ten en cuenta que se inspeccionarán todos los espacios: sala, comedor, cocina, habitaciones, baños, estudio, altillos, parqueadero y depósito.
+
+También será necesario revisar el interior de los muebles de cocina, clósets y muebles de baño, así como los contadores de agua, luz y gas.
+
+🏍️ Adicionalmente, te agradecemos si puedes disponer de un espacio o parqueadero de moto durante el momento de la visita.
+
+¡Gracias por tu tiempo y colaboración! 💜`;
+    }
+
+    document.getElementById('resultText').value = mensaje;
+  }
+
+  function copiarMensaje() {
+    const resultText = document.getElementById('resultText');
+    if (!resultText.value.trim()) {
+      alert("No hay texto para copiar.");
+      return;
+    }
+    
+    navigator.clipboard.writeText(resultText.value).then(() => {
+      alert("¡Mensaje copiado al portapapeles!");
+    }).catch(err => {
+      console.error("Error al copiar: ", err);
+      resultText.select();
+      document.execCommand('copy');
+      alert("¡Mensaje copiado!");
+    });
+  }
+
+  function enviarWhatsApp() {
+    const resultText = document.getElementById('resultText');
+    if (!telefonoExtraido) {
+      alert("No se detectó un número de teléfono válido en la captura.");
+      return;
+    }
+
+    let numLimpio = telefonoExtraido.replace(/\D/g, '');
+    if (numLimpio.length === 10 && numLimpio.startsWith("3")) {
+      numLimpio = "57" + numLimpio;
+    }
+
+    const textoCodificado = encodeURIComponent(resultText.value);
+    const urlWhatsApp = `https://api.whatsapp.com/send?phone=${numLimpio}&text=${textoCodificado}`;
+
+    window.open(urlWhatsApp, '_blank');
+  }
+</script>
+
+<script>
+  /* ================= CAPTURA DIRECTA DESDE HABI (sin OCR) ================= */
+  var WHN_BUBBLE_URL = 'https://visitahabi.bubbleapps.io/home_visitador';
+  var WHN_BUBBLE_ORIGIN = 'https://visitahabi.bubbleapps.io';
+  var WHN_ETIQUETAS = ['NID', 'Conjunto', 'Dirección', 'Torre-apto', 'Comentarios', 'Fecha y hora', 'Cliente', 'Teléfono cliente', 'Ciudad / Municipio'];
+  var WHN_CLAVES = { 'NID': 'nid', 'Conjunto': 'conjunto', 'Dirección': 'direccion', 'Torre-apto': 'torreApto', 'Comentarios': 'comentarios', 'Fecha y hora': 'fechaHora', 'Cliente': 'cliente', 'Teléfono cliente': 'telefono', 'Ciudad / Municipio': 'ciudad' };
+  var WHN_STOP = /^(Visita\s+(finalizada|no realizada|sin confirmar)|Confirmaci[oó]n visitador)/i;
+  var WHN_MESES = { ene: 1, enero: 1, feb: 2, febrero: 2, mar: 3, marzo: 3, abr: 4, abril: 4, may: 5, mayo: 5, jun: 6, junio: 6, jul: 7, julio: 7, ago: 8, agosto: 8, sep: 9, sept: 9, set: 9, septiembre: 9, oct: 10, octubre: 10, nov: 11, noviembre: 11, dic: 12, diciembre: 12 };
+  var whnMeetPorVisita = {};
+  var whnCapturaActual = '';
+  var whnVisitasPendientes = [];
+
+  function whnEsc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function whnNormalizar(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  }
+
+  function whnEstado(msg) {
+    var e = document.getElementById('whStatus');
+    if (e) { e.innerText = msg; }
+  }
+
+  function whnTipoDesde(texto) {
+    var t = whnNormalizar(texto);
+    if (t.indexOf('autovisita') !== -1) { return 'AUTOVISITA'; }
+    if (t.indexOf('virtual') !== -1) { return 'VIRTUAL'; }
+    if (t.indexOf('presencial') !== -1) { return 'PRESENCIAL'; }
+    return null;
+  }
+
+  function whnSepararFechaHora(texto) {
+    var t = String(texto || '').replace(/\s+/g, ' ').trim();
+    var m = t.match(/(\d{1,2})\s*[\/\-.]\s*([A-Za-zÁÉÍÓÚáéíóúñÑ]{3,12}|\d{1,2})\s*[\/\-.]\s*(\d{4})\s*,?\s*(\d{1,2}):(\d{2})\s*(a\.?\s?m\.?|p\.?\s?m\.?)?/i);
+    if (!m) { return null; }
+    var mes = /^\d+$/.test(m[2]) ? parseInt(m[2], 10) : WHN_MESES[whnNormalizar(m[2])];
+    if (!mes || mes < 1 || mes > 12) { return null; }
+    var dia = parseInt(m[1], 10);
+    var h = parseInt(m[4], 10);
+    var min = m[5];
+    var ap = m[6] ? m[6].toLowerCase().replace(/[.\s]/g, '') : '';
+    var h24 = h;
+    if (ap === 'pm' && h < 12) { h24 = h + 12; }
+    if (ap === 'am' && h === 12) { h24 = 0; }
+    if (h24 > 23 || parseInt(min, 10) > 59) { return null; }
+    function dos(n) { return (n < 10 ? '0' : '') + n; }
+    return {
+      fecha: dos(dia) + '/' + dos(mes) + '/' + m[3],
+      horaTexto: m[4] + ':' + min + (ap ? ' ' + ap : ''),
+      hora24: dos(h24) + ':' + min
+    };
+  }
+
+  function whnParsearTextoCopiado(texto) {
+    var lineas = String(texto || '').split(/\r?\n/).map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(function (l) { return l; });
+    var visitas = [];
+    var actual = null;
+    var cabecera = '';
+    var esCabecera = function (x) { return /^Visita\s+T[ée]cnica/i.test(x); };
+    for (var i = 0; i < lineas.length; i++) {
+      var l = lineas[i];
+      if (esCabecera(l)) { cabecera = l; }
+      if (l === 'NID') {
+        actual = { nid: '', conjunto: '', direccion: '', torreApto: '', comentarios: '', fechaHora: '', cliente: '', telefono: '', ciudad: '', tipoTexto: '', estado: '' };
+        var mc = cabecera.match(/Visita\s+T[ée]cnica\s*-\s*([^-]+?)\s*-\s*Estado:\s*(.+)$/i);
+        if (mc) { actual.tipoTexto = mc[1].trim(); actual.estado = mc[2].trim(); }
+        visitas.push(actual);
+      }
+      if (actual && WHN_ETIQUETAS.indexOf(l) !== -1) {
+        var valor = '';
+        var j = i + 1;
+        var esValor = function (x) { return WHN_ETIQUETAS.indexOf(x) === -1 && !WHN_STOP.test(x) && !esCabecera(x); };
+        if (j < lineas.length && esValor(lineas[j])) {
+          valor = lineas[j];
+          if (l === 'Comentarios') {
+            var k = j + 1;
+            while (k < lineas.length && esValor(lineas[k])) { valor += '\n' + lineas[k]; k++; }
+          }
+        }
+        actual[WHN_CLAVES[l]] = valor;
+      }
+    }
+    return visitas;
+  }
+
+  function whnPintarChecklist(d, fh) {
+    var campos = [
+      { n: 'NID', v: d.nid, req: true, ok: /^\d{5,}$/.test(d.nid) },
+      { n: 'Cliente', v: d.cliente, req: true, ok: !!d.cliente },
+      { n: 'Teléfono', v: d.telefono, req: true, ok: /^\+?\d{7,13}$/.test(d.telefono.replace(/[\s-]/g, '')) },
+      { n: 'Fecha', v: fh ? fh.fecha : d.fechaHora, req: true, ok: !!fh },
+      { n: 'Hora', v: fh ? fh.horaTexto : d.fechaHora, req: true, ok: !!fh },
+      { n: 'Conjunto', v: d.conjunto, req: true, ok: !!d.conjunto },
+      { n: 'Torre / Casa / Apto', v: d.torreApto, req: true, ok: !!d.torreApto },
+      { n: 'Dirección', v: d.direccion, req: false, ok: !!d.direccion },
+      { n: 'Ciudad / Municipio', v: d.ciudad, req: false, ok: !!d.ciudad }
+    ];
+    var problemas = [];
+    var filas = '';
+    campos.forEach(function (c) {
+      if (c.ok) {
+        filas += '<div class="whn-item">✅ <strong>' + c.n + ':</strong> ' + whnEsc(c.v) + '</div>';
+      } else if (c.req) {
+        var vacio = !String(c.v || '').trim();
+        var nota = vacio ? 'viene vacío en Habi' : 'formato inesperado: ' + whnEsc(c.v);
+        if (c.n !== 'Teléfono' && c.n !== 'NID') { nota += ' (en el mensaje dice Confirmar)'; }
+        problemas.push(c.n);
+        filas += '<div class="whn-item falta">⚠️ <strong>' + c.n + ':</strong> ' + nota + '</div>';
+      } else {
+        filas += '<div class="whn-item opcional">➖ ' + c.n + ': sin dato en Habi (no se usa en el mensaje)</div>';
+      }
+    });
+    var banner = problemas.length === 0
+      ? '<div class="whn-banner ok">✅ Captura completa: todos los datos del mensaje se copiaron tal cual están en Habi.</div>'
+      : '<div class="whn-banner warn">⚠️ Estos datos no están completos en Habi (no es un error de captura): ' + problemas.join(', ') + '.</div>';
+    var cont = document.getElementById('whnChecklist');
+    cont.innerHTML = banner + filas;
+    cont.style.display = 'block';
+  }
+
+  function whnAplicarVisita(d) {
+    var fh = whnSepararFechaHora(d.fechaHora);
+    var tipo = whnTipoDesde(d.tipoTexto);
+    if (tipo) { seleccionarTipoVisita(tipo); }
+
+    var telefonoLimpio = d.telefono.replace(/\D/g, '');
+    var conjuntoMensaje = d.conjunto || 'Confirmar';
+    telefonoExtraido = telefonoLimpio;
+    datosUltimoEscaneo = { nid: d.nid, conjunto: conjuntoMensaje, torreApto: d.torreApto || 'Confirmar', cliente: d.cliente || 'Confirmar', hora: fh ? fh.horaTexto : 'Confirmar', telefono: telefonoLimpio };
+
+    document.getElementById('dbgNid').innerText = d.nid || '(Vacío en Habi)';
+    document.getElementById('dbgCliente').innerText = d.cliente || '(Vacío en Habi)';
+    document.getElementById('dbgTelefono').innerText = d.telefono || '(Vacío en Habi)';
+    document.getElementById('dbgFecha').innerText = fh ? fh.fecha : (d.fechaHora || '(Vacío en Habi)');
+    document.getElementById('dbgHora').innerText = fh ? fh.horaTexto : '(Vacío en Habi)';
+    document.getElementById('dbgConjunto').innerText = d.conjunto || '(Vacío en Habi)';
+    document.getElementById('dbgTorreApto').innerText = d.torreApto || '(Vacío en Habi)';
+
+    whnPintarChecklist(d, fh);
+
+    var inputMeet = document.getElementById('cfgMeetUrl');
+    inputMeet.value = '';
+    generarTextoMensaje();
+    whnEstado('✅ Visita ' + d.nid + ' capturada.');
+
+    if ((tipoVisitaSeleccionada === 'VIRTUAL' || tipoVisitaSeleccionada === 'AUTOVISITA') && d.nid && fh) {
+      var clave = d.nid + '|' + fh.fecha + '|' + fh.hora24;
+      whnCapturaActual = clave;
+      if (whnMeetPorVisita[clave]) {
+        inputMeet.value = whnMeetPorVisita[clave];
+        generarTextoMensaje();
+        whnEstado('✅ Visita ' + d.nid + ' capturada. Se reutilizó la sala de Meet ya creada.');
+        return;
+      }
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        whnEstado('Creando sala oficial en Google Meet a la fecha/hora exacta...');
+        const emailInsp = (document.getElementById('cfgInspectorEmail') ? document.getElementById('cfgInspectorEmail').value.trim() : '');
+        google.script.run
+          .withSuccessHandler(function (enlace) {
+            if (enlace) {
+              whnMeetPorVisita[clave] = enlace;
+              if (whnCapturaActual === clave) {
+                inputMeet.value = enlace;
+                generarTextoMensaje();
+                whnEstado('✅ Visita ' + d.nid + ' capturada y sala de Meet creada en tu calendario.');
+              }
+            } else if (whnCapturaActual === clave) {
+              whnEstado('⚠️ Visita capturada, pero no se pudo crear la sala de Meet. Vuelve a capturar para reintentar.');
+            }
+          })
+          .withFailureHandler(function (err) {
+            console.error(err);
+            if (whnCapturaActual === clave) {
+              whnEstado('⚠️ Visita capturada, pero falló la creación de la sala de Meet. Vuelve a capturar para reintentar.');
+            }
+          })
+          .crearReunionMeetOficial(d.nid, fh.hora24, fh.fecha, emailInsp);
+      }
+    } else if ((tipoVisitaSeleccionada === 'VIRTUAL' || tipoVisitaSeleccionada === 'AUTOVISITA') && !fh) {
+      whnEstado('⚠️ Visita capturada, pero la fecha/hora de Habi no tiene el formato esperado: no se creó la sala de Meet.');
+    }
+  }
+
+  function whnRecibirVisitas(d) {
+    if (!d || typeof d !== 'object') { whnEstado('⚠️ Los datos recibidos no son válidos.'); return; }
+    var limpio = {};
+    ['nid', 'conjunto', 'direccion', 'torreApto', 'comentarios', 'fechaHora', 'cliente', 'telefono', 'ciudad', 'tipoTexto', 'estado'].forEach(function (k) {
+      limpio[k] = String(d[k] == null ? '' : d[k]).trim();
+    });
+    if (!limpio.nid) { whnEstado('⚠️ La visita recibida no trae NID.'); return; }
+    document.getElementById('whnSelector').style.display = 'none';
+    whnAplicarVisita(limpio);
+  }
+
+  function whnMostrarSelector(visitas) {
+    whnVisitasPendientes = visitas;
+    var cont = document.getElementById('whnSelector');
+    var html = '<div class="whn-sel-titulo">Encontré ' + visitas.length + ' visitas en lo que pegaste. ¿Cuál uso?</div>';
+    visitas.forEach(function (v, i) {
+      html += '<button type="button" class="whn-sel-btn" onclick="whnElegirVisita(' + i + ')">' + whnEsc([v.nid, v.conjunto || '(sin conjunto)', v.cliente, v.fechaHora].join('  ·  ')) + '</button>';
+    });
+    cont.innerHTML = html;
+    cont.style.display = 'block';
+    whnEstado('Elige la visita de la lista.');
+  }
+
+  function whnElegirVisita(i) {
+    var v = whnVisitasPendientes[i];
+    if (v) { whnRecibirVisitas(v); }
+  }
+
+  function whnProcesarTextoPegado(texto) {
+    texto = String(texto || '').trim();
+    if (!texto) { return; }
+    if (texto.indexOf('WHATSHABI::') === 0) {
+      try {
+        whnRecibirVisitas(JSON.parse(texto.slice(11)));
+      } catch (e) {
+        whnEstado('⚠️ Los datos copiados están incompletos. Vuelve a pulsar el botón 💜 → WhatsHabi en Habi.');
+      }
+      return;
+    }
+    var visitas = whnParsearTextoCopiado(texto);
+    if (visitas.length === 0) {
+      whnEstado('⚠️ No encontré datos de una visita en lo pegado. Usa el botón 💜 → WhatsHabi en Habi o copia la página con Ctrl+A / Ctrl+C.');
+    } else if (visitas.length === 1) {
+      whnRecibirVisitas(visitas[0]);
+    } else {
+      whnMostrarSelector(visitas);
+    }
+  }
+
+  function whnLeerPortapapeles() {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(whnProcesarTextoPegado).catch(function () {
+        whnEstado('El navegador no permitió leer el portapapeles. Haz clic en el cuadro de abajo y pega con Ctrl+V.');
+        document.getElementById('whnPegar').focus();
+      });
+    } else {
+      whnEstado('Haz clic en el cuadro de abajo y pega con Ctrl+V.');
+      document.getElementById('whnPegar').focus();
+    }
+  }
+
+  function whnAbrirHabi() {
+    var w = window.open(WHN_BUBBLE_URL, 'whatshabi_bubble');
+    if (!w) {
+      whnEstado('El navegador bloqueó la ventana de Habi. Permite las ventanas emergentes o abre Habi manualmente y usa Ctrl+V aquí.');
+      return;
+    }
+    whnEstado('Habi abierto. Busca la visita (puedes filtrar por NID) y pulsa el marcador 💜 → WhatsHabi.');
+  }
+
+  function whnBookmarkletFn(URL_APP, CANAL, URL_CARP) {
+    var ETQ = ['NID', 'Conjunto', 'Dirección', 'Torre-apto', 'Comentarios', 'Fecha y hora', 'Cliente', 'Teléfono cliente', 'Ciudad / Municipio'];
+    var CLAVE = { 'NID': 'nid', 'Conjunto': 'conjunto', 'Dirección': 'direccion', 'Torre-apto': 'torreApto', 'Comentarios': 'comentarios', 'Fecha y hora': 'fechaHora', 'Cliente': 'cliente', 'Teléfono cliente': 'telefono', 'Ciudad / Municipio': 'ciudad' };
+    var agenda = { estado: (URL_CARP && CANAL) ? 'pendiente' : 'ninguno', n: 0, solo: false };
+    function norm(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
+    function hojas(raiz, etq) {
+      return [].slice.call(raiz.querySelectorAll('*')).filter(function (e) { return e.children.length === 0 && norm(e.textContent) === etq; });
+    }
+    function aviso(msg, error) {
+      var v = document.getElementById('whn-toast');
+      if (v) { v.remove(); }
+      var t = document.createElement('div');
+      t.id = 'whn-toast';
+      t.textContent = msg;
+      t.style.cssText = 'position:fixed;left:0;right:0;bottom:24px;margin:0 auto;width:fit-content;max-width:90vw;padding:12px 18px;border-radius:12px;font:600 14px sans-serif;color:#fff;z-index:2147483647;box-shadow:0 6px 24px rgba(0,0,0,.35);background:' + (error ? '#c62828' : '#6300CC');
+      document.body.appendChild(t);
+      setTimeout(function () { t.remove(); }, 8000);
+    }
+    function tarjetaDe(el) {
+      var c = el;
+      while (c.parentElement) {
+        if (hojas(c.parentElement, 'NID').length > 1) { break; }
+        c = c.parentElement;
+      }
+      return c;
+    }
+    function leer(card) {
+      var d = {};
+      ETQ.forEach(function (e) {
+        var v = '';
+        var hs = hojas(card, e);
+        if (hs.length) {
+          var P = hs[0].parentElement;
+          var V = P ? P.nextElementSibling : null;
+          if (V && ETQ.indexOf(norm(V.textContent)) === -1) {
+            var lineas = String(V.innerText || '').split('\n').map(norm).filter(function (x) { return x; });
+            v = lineas.join(e === 'Comentarios' ? '\n' : ' ');
+          }
+        }
+        d[CLAVE[e]] = v;
+      });
+      var m = String(card.innerText || '').match(/Visita\s+T[ée]cnica\s*-\s*([^\n-]+?)\s*-\s*Estado:\s*([^\n]+)/i);
+      d.tipoTexto = m ? norm(m[1]) : '';
+      d.estado = m ? norm(m[2]) : '';
+      return d;
+    }
+    function jsonp(armarUrl, esperado, listo) {
+      var cb = '__whAck' + Date.now() + Math.floor(Math.random() * 90 + 10);
+      var terminado = false;
+      var s = document.createElement('script');
+      var limpiar = function () {
+        try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+        if (s.parentNode) { s.parentNode.removeChild(s); }
+      };
+      var fin = function (ok) {
+        if (terminado) { return; }
+        terminado = true;
+        limpiar();
+        listo(ok);
+      };
+      window[cb] = function (r) { fin(r === esperado); };
+      s.onerror = function () { fin(false); };
+      setTimeout(function () { fin(false); }, 15000);
+      s.src = armarUrl(cb);
+      document.head.appendChild(s);
+    }
+    function avisarSolo() {
+      if (agenda.estado === 'ok') { aviso('📁 ' + agenda.n + (agenda.n === 1 ? ' visita enviada' : ' visitas enviadas') + ' a Carpetas'); }
+      else if (agenda.estado === 'fallo') { aviso('⚠️ No se pudo actualizar Carpetas. Revisa tu sesión en WORK SPACE HABI e intenta de nuevo.', true); }
+    }
+    function enviarAgenda(visitas) {
+      if (!URL_CARP || !CANAL) { return; }
+      var items = visitas.filter(function (v) { return v.nid; }).map(function (v) {
+        return { nid: v.nid, conjunto: v.conjunto, direccion: v.direccion, ciudad: v.ciudad, tipoTexto: v.tipoTexto, fechaHora: v.fechaHora, estado: v.estado };
+      });
+      if (!items.length) { agenda.estado = 'ninguno'; return; }
+      var lote = String(Date.now()) + Math.random().toString(36).slice(2, 6);
+      var grupos = [];
+      for (var i = 0; i < items.length; i += 5) { grupos.push(items.slice(i, i + 5)); }
+      var pos = 0;
+      var siguiente = function () {
+        var g = grupos[pos];
+        jsonp(function (cb) {
+          return URL_CARP + (URL_CARP.indexOf('?') === -1 ? '?' : '&') + 'canal=' + encodeURIComponent(CANAL) + '&agenda=' + encodeURIComponent(JSON.stringify({ lote: lote, i: pos, n: grupos.length, visitas: g })) + '&callback=' + cb;
+        }, lote, function (ok) {
+          if (!ok) { agenda.estado = 'fallo'; if (agenda.solo) { avisarSolo(); } return; }
+          pos++;
+          if (pos < grupos.length) { siguiente(); }
+          else { agenda.estado = 'ok'; agenda.n = items.length; if (agenda.solo) { avisarSolo(); } }
+        });
+      };
+      siguiente();
+    }
+    function esperarAgenda(listo) {
+      var t0 = Date.now();
+      var ver = function () {
+        if (agenda.estado !== 'pendiente' || Date.now() - t0 > 8000) { listo(); } else { setTimeout(ver, 200); }
+      };
+      ver();
+    }
+    function enviar(d) {
+      if (!d.nid) { aviso('Esta visita no tiene NID en Habi, no se puede enviar.', true); return; }
+      if (!URL_APP || !CANAL) { aviso('⚠️ Marcador desactualizado. Instálalo de nuevo desde WhatsHabi.', true); return; }
+      var datos = {};
+      ['nid', 'conjunto', 'direccion', 'torreApto', 'fechaHora', 'cliente', 'telefono', 'ciudad', 'tipoTexto', 'estado'].forEach(function (k) { datos[k] = d[k] || ''; });
+      datos.comentarios = String(d.comentarios || '').slice(0, 300);
+      datos.id = String(Date.now()) + Math.random().toString(36).slice(2, 8);
+      var armar = function (cb) {
+        var p = {};
+        for (var k in datos) { p[k] = datos[k]; }
+        p.canal = CANAL;
+        return URL_APP + (URL_APP.indexOf('?') === -1 ? '?' : '&') + 'visita=' + encodeURIComponent(JSON.stringify(p)) + '&callback=' + cb;
+      };
+      jsonp(function (cb) {
+        var u = armar(cb);
+        if (u.length > 6500) { datos.comentarios = ''; u = armar(cb); }
+        return u;
+      }, datos.id, function (ok) {
+        if (!ok) { aviso('⚠️ No se pudo enviar la visita a WhatsHabi. Revisa tu sesión en WORK SPACE HABI e intenta de nuevo.', true); return; }
+        esperarAgenda(function () {
+          var extra = agenda.estado === 'ok' ? '  📁 Carpetas actualizado.' : (agenda.estado === 'fallo' ? '  ⚠️ No se pudo actualizar Carpetas.' : '');
+          aviso('✅ Visita ' + d.nid + ' enviada a WhatsHabi. Cambia a esa pestaña: se carga sola.' + extra, agenda.estado === 'fallo');
+        });
+      });
+    }
+    function mostrar(lista, nota, confirmar) {
+      var ov = document.createElement('div');
+      ov.id = 'whn-overlay';
+      ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,7,40,.78);z-index:2147483647;display:flex;align-items:center;justify-content:center;font-family:sans-serif;';
+      var box = document.createElement('div');
+      box.style.cssText = 'background:#fff;color:#1e1b2e;border-radius:16px;padding:18px;width:min(640px,92vw);max-height:80vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.5);';
+      var h = document.createElement('div');
+      h.textContent = (confirmar ? '💜 Confirma el envío a WhatsHabi' : '💜 ¿Cuál visita envío a WhatsHabi?') + nota;
+      h.style.cssText = 'font-weight:700;font-size:16px;margin-bottom:12px;color:#6300CC;';
+      box.appendChild(h);
+      lista.forEach(function (d) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = [d.nid, d.conjunto || '(sin conjunto)', d.cliente, d.fechaHora].join('  ·  ');
+        b.style.cssText = 'display:block;margin:0 0 8px 0;padding:10px 12px;border:1px solid #c9b3ee;border-radius:10px;background:#f5efff;color:#1e1b2e;font:600 13px sans-serif;text-align:left;cursor:pointer;min-width:min(560px,80vw);';
+        b.onclick = function () { ov.remove(); enviar(d); };
+        box.appendChild(b);
+      });
+      var c = document.createElement('button');
+      c.type = 'button';
+      c.textContent = 'Cancelar';
+      c.style.cssText = 'margin-top:6px;padding:8px 14px;border:0;border-radius:10px;background:#e0d4f5;color:#4A0099;font:600 13px sans-serif;cursor:pointer;';
+      c.onclick = function () { ov.remove(); agenda.solo = true; avisarSolo(); };
+      box.appendChild(c);
+      ov.onclick = function (e) { if (e.target === ov) { ov.remove(); agenda.solo = true; avisarSolo(); } };
+      ov.appendChild(box);
+      document.body.appendChild(ov);
+    }
+    var viejo = document.getElementById('whn-overlay');
+    if (viejo) { viejo.remove(); }
+    function enviarVacia() {
+      if (!URL_APP || !CANAL) { aviso('⚠️ Marcador desactualizado. Instálalo de nuevo desde WhatsHabi.', true); return; }
+      var id = String(Date.now()) + Math.random().toString(36).slice(2, 8);
+      jsonp(function (cb) {
+        return URL_APP + (URL_APP.indexOf('?') === -1 ? '?' : '&') + 'visita=' + encodeURIComponent(JSON.stringify({ vacia: true, id: id, canal: CANAL })) + '&callback=' + cb;
+      }, id, function (ok) {
+        if (!ok) { aviso('⚠️ No se pudo avisar a WhatsHabi. Revisa tu sesión en WORK SPACE HABI e intenta de nuevo.', true); return; }
+        if (!URL_CARP) { aviso('📭 No tienes visitas agendadas.'); return; }
+        var lote = String(Date.now()) + Math.random().toString(36).slice(2, 6);
+        jsonp(function (cb2) {
+          return URL_CARP + (URL_CARP.indexOf('?') === -1 ? '?' : '&') + 'canal=' + encodeURIComponent(CANAL) + '&agenda=' + encodeURIComponent(JSON.stringify({ lote: lote, i: 0, n: 1, visitas: [] })) + '&callback=' + cb2;
+        }, lote, function (ok2) {
+          aviso('📭 No tienes visitas agendadas.' + (ok2 ? '  WhatsHabi y Carpetas actualizados.' : '  ⚠️ No se pudo actualizar Carpetas.'), !ok2);
+        });
+      });
+    }
+    function escanear(intento) {
+      var nids = hojas(document.body, 'NID').filter(function (e) {
+        if (!e.getClientRects().length) { return false; }
+        var cs = getComputedStyle(e);
+        return cs.visibility !== 'hidden' && cs.display !== 'none';
+      });
+      var totalM = String(document.body.innerText || '').match(/Tus visitas\s*\((\d+)\)/i);
+      var totalN = totalM ? parseInt(totalM[1], 10) : -1;
+      if (totalN === 0) {
+        if (intento === 0) { aviso('Revisando tu agenda de Habi…'); setTimeout(function () { escanear(1); }, 1500); return; }
+        enviarVacia();
+        return;
+      }
+      if (!nids.length) {
+        if (totalN > 0) { aviso('Habi indica ' + totalN + (totalN === 1 ? ' visita' : ' visitas') + ', pero aún no cargan. Espera un momento y vuelve a pulsar el marcador.', true); return; }
+        aviso('No encontré ninguna visita en esta página de Habi. Abre la agenda (Tus visitas) e intenta de nuevo.', true);
+        return;
+      }
+      var previo = document.getElementById('whn-toast');
+      if (previo) { previo.remove(); }
+      var visitas = nids.map(function (n) { return leer(tarjetaDe(n)); });
+      var nota = (totalN > visitas.length) ? '  (Habi indica ' + totalN + ' visitas y solo hay ' + visitas.length + ' cargadas)' : (totalN >= 0 && visitas.length > totalN ? '  (Habi indica ' + totalN + ' visitas; se leyeron las ' + visitas.length + ' que muestra la p\u00e1gina)' : '');
+      enviarAgenda(visitas);
+      if (visitas.length === 1) { enviar(visitas[0]); } else { mostrar(visitas, nota, false); }
+    }
+    escanear(0);
+  }
+
+  function whnCodigoMarcador(url, canal) {
+    var carp = (typeof urls !== 'undefined' && urls && urls.carpetas) ? String(urls.carpetas).split('?')[0] : '';
+    return '(' + whnBookmarkletFn.toString().replace(/\s+/g, ' ') + ')(' + JSON.stringify(url) + ',' + JSON.stringify(canal) + ',' + JSON.stringify(carp) + ');';
+  }
+
+  function whnObtenerCanal() {
+    var c = '';
+    try { c = localStorage.getItem('wh_canal') || ''; } catch (e) { c = ''; }
+    if (!/^[A-Za-z0-9]{16,64}$/.test(c)) {
+      var abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      var bytes = new Uint8Array(24);
+      (window.crypto || window.msCrypto).getRandomValues(bytes);
+      c = '';
+      for (var i = 0; i < bytes.length; i++) { c += abc.charAt(bytes[i] % abc.length); }
+      try { localStorage.setItem('wh_canal', c); } catch (e2) {}
+    }
+    return c;
+  }
+
+  function whnPrepararMarcador() {
+    var ta = document.getElementById('whnBmCode');
+    var a = document.getElementById('whnBmLink');
+    var fallo = function (msg) { if (ta) { ta.value = msg; } };
+    if (typeof google === 'undefined' || !google.script || !google.script.run) {
+      fallo('⚠️ Abre WhatsHabi desde la Web App publicada para generar el marcador.');
+      return;
+    }
+    google.script.run
+      .withSuccessHandler(function (url) {
+        if (!url) { fallo('⚠️ No se pudo obtener la URL de la app. Publica una nueva versión y recarga la página.'); return; }
+        var codigo = whnCodigoMarcador(url, whnObtenerCanal());
+        if (ta) { ta.value = 'javascript:' + codigo; }
+        if (a) { a.setAttribute('href', 'javascript:' + encodeURIComponent(codigo)); a.style.opacity = '1'; }
+      })
+      .withFailureHandler(function () { fallo('⚠️ No se pudo generar el marcador. Recarga la página.'); })
+      .obtenerUrlApp();
+  }
+
+  function whnCopiarCodigoMarcador(btn) {
+    var ta = document.getElementById('whnBmCode');
+    var original = btn.innerText;
+    var listo = function () { btn.innerText = '✓ Código copiado'; setTimeout(function () { btn.innerText = original; }, 1800); };
+    ta.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ta.value).then(listo).catch(function () { document.execCommand('copy'); listo(); });
+    } else { document.execCommand('copy'); listo(); }
+  }
+
+  function whnLimpiar() {
+    var ids = ['whnChecklist', 'whnSelector'];
+    ids.forEach(function (id) { var e = document.getElementById(id); if (e) { e.innerHTML = ''; e.style.display = 'none'; } });
+    var p = document.getElementById('whnPegar');
+    if (p) { p.value = ''; }
+    whnCapturaActual = '';
+    whnVisitasPendientes = [];
+  }
+
+  (function whnIniciar() {
+    whnPrepararMarcador();
+    var a = document.getElementById('whnBmLink');
+    if (a) {
+      a.style.opacity = '0.6';
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        whnEstado('Arrastra este botón a tu barra de marcadores (no lo pulses aquí).');
+      });
+    }
+
+    var pegar = document.getElementById('whnPegar');
+    if (pegar) {
+      pegar.addEventListener('input', function () {
+        var t = pegar.value;
+        if (!t.trim()) { return; }
+        setTimeout(function () { whnProcesarTextoPegado(t); pegar.value = ''; }, 50);
+      });
+    }
+
+    document.addEventListener('paste', function (e) {
+      if (typeof activeTab !== 'undefined' && activeTab !== 'whatshabi') { return; }
+      var t = (e.clipboardData || window.clipboardData).getData('text');
+      if (t && t.indexOf('WHATSHABI::') === 0) {
+        e.preventDefault();
+        whnProcesarTextoPegado(t);
+        return;
+      }
+      var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea') { return; }
+      if (t && /^NID$/m.test(t)) {
+        e.preventDefault();
+        whnProcesarTextoPegado(t);
+      }
+    });
+
+    window.addEventListener('message', function (ev) {
+      if (ev.origin !== WHN_BUBBLE_ORIGIN) { return; }
+      var m = ev.data;
+      if (m && m.type === 'WHATSHABI_VISITA') { whnRecibirVisitas(m.datos); }
+    });
+
+    var resetOriginal = (typeof resetWhatshabi === 'function') ? resetWhatshabi : null;
+    window.resetWhatshabi = function () {
+      if (resetOriginal) { resetOriginal(); }
+      whnLimpiar();
+    };
+  })();
+</script>
+
+<script>
+  /* ================= BUZÓN: recoge la visita enviada desde el marcador ================= */
+  function whnSinVisitas() {
+    try { window.resetWhatshabi(); } catch (e) {}
+    try { telefonoExtraido = ''; } catch (e2) {}
+    var sel = document.getElementById('whnSelector');
+    if (sel) { sel.innerHTML = ''; sel.style.display = 'none'; }
+    var c = document.getElementById('whnChecklist');
+    if (c) { c.style.display = 'block'; c.innerHTML = '<div class="whn-banner warn">📭 No tienes visitas agendadas.</div>'; }
+    whnEstado('📭 No tienes visitas agendadas en Habi.');
+  }
+
+  var whnUltimoId = '';
+
+  function whnConsultarBuzon() {
+    if (document.visibilityState === 'hidden') { return; }
+    if (typeof google === 'undefined' || !google.script || !google.script.run) { return; }
+    google.script.run
+      .withSuccessHandler(function (txt) {
+        if (!txt) { return; }
+        var d = null;
+        try { d = JSON.parse(txt); } catch (e) { return; }
+        if (!d || (d.id && d.id === whnUltimoId)) { return; }
+        whnUltimoId = d.id || '';
+        if (typeof switchTab === 'function') { try { switchTab('whatshabi'); } catch (e2) {} }
+        if (d.vacia) { whnSinVisitas(); return; }
+        whnRecibirVisitas(d);
+      })
+      .withFailureHandler(function () {})
+      .leerVisitaPendiente(whnObtenerCanal());
+  }
+
+  function whnRafaga() {
+    whnConsultarBuzon();
+    var n = 0;
+    var iv = setInterval(function () {
+      n++;
+      whnConsultarBuzon();
+      if (n >= 10) { clearInterval(iv); }
+    }, 2000);
+  }
+
+  (function whnIniciarBuzon() {
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') { whnRafaga(); }
+    });
+    window.addEventListener('focus', whnRafaga);
+    setInterval(whnConsultarBuzon, 20000);
+    whnRafaga();
+  })();
+</script>

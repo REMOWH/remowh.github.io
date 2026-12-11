@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>try{if(window.top!==window.self||/[?&]visor=1/.test(location.search)||/visor=1/.test(document.referrer+location.href)){window.MODO_VISOR=true;document.documentElement.setAttribute('data-visor','1');}}catch(e){window.MODO_VISOR=true;document.documentElement.setAttribute('data-visor','1');}</script>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>HABI RECORDER</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%237c00ff'/%3E%3Cpath d='M256 100 C270 100 282 108 385 208 C415 237 420 252 420 290 L420 370 C420 405 395 420 360 420 L152 420 C117 420 92 405 92 370 L92 290 C92 252 97 237 127 208 C230 108 242 100 256 100 Z' fill='%23ffffff'/%3E%3Ccircle cx='388' cy='145' r='22' fill='%23ff5232'/%3E%3Ctext x='256' y='355' font-family='Arial' font-weight='900' font-size='115' fill='%237c00ff' text-anchor='middle'%3Ehabi%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --primary: #6300CC; --primary-h: #7716e6; --bg: #0d0a1a; --surface2: #312859;
+      --border: #4f4382; --text: #ffffff; --muted: #d2c9ea; --accent: #d2b8ff; --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; overflow: hidden; color: var(--text); background: #000;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    /* El visualizador ocupa TODA la pantalla del script */
+    .vista-caja { position: fixed; inset: 0; background: #000; overflow: hidden; }
+    .vista-caja video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: none; background: #000; }
+    .vista-caja.en-vivo video { display: block; }
+    #canvasTile { position: absolute; inset: 0; width: 100%; height: 100%; display: none; background: #000; }
+    .vista-caja.en-vivo.ajuste #canvasTile { display: block; }
+    .vista-caja.en-vivo.ajuste video { opacity: 0; pointer-events: none; }
+    .vista-mensaje { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 28px; text-align: center; color: var(--muted); font-size: 1.15rem; line-height: 1.55; }
+    .vista-caja.en-vivo .vista-mensaje { display: none; }
+
+    /* Botón y señal REC, encima del visualizador */
+    .barra-sup { position: absolute; top: 14px; left: 14px; z-index: 3; display: flex; align-items: center; gap: 12px; }
+    button.abrir {
+      padding: 11px 18px; border-radius: 12px; border: 1px solid var(--accent); background: var(--primary);
+      color: #fff; font: 800 0.98rem 'Plus Jakarta Sans', 'Segoe UI', sans-serif; cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    }
+    button.abrir:hover { background: var(--primary-h); }
+    button.abrir:disabled { opacity: 0.6; cursor: wait; }
+    button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+    .badge { display: none; padding: 6px 14px; border-radius: 999px; background: #b3261e; color: #fff; font-weight: 800; font-size: 0.9rem; border: 1px solid #ff8a8a; }
+    .badge.on { display: inline-block; animation: parpadeo 1.4s infinite alternate ease-in-out; }
+    @keyframes parpadeo { 0% { opacity: 1; } 100% { opacity: 0.55; } }
+
+    #estado { position: absolute; top: 14px; left: 215px; z-index: 15; margin: 0; max-width: min(560px, calc(100vw - 230px)); padding: 9px 14px; border-radius: 10px; background: rgba(13, 10, 26, 0.92); border: 1px solid var(--border); font-weight: 700; font-size: 0.9rem; line-height: 1.45; color: var(--accent); }
+    #estado:empty { display: none; }
+    #estado.error { color: var(--warn); border-color: #b9891a; }
+    #estado.ok { color: #4ade80; border-color: #15803d; }
+
+    /* PANEL DE COMENTARIOS FLOTANTE (LADO IZQUIERDO) */
+    .panel-comentarios {
+      position: absolute;
+      top: 68px;
+      left: 14px;
+      width: 360px;
+      max-height: calc(100vh - 84px);
+      z-index: 10;
+      background: rgba(13, 10, 26, 0.90);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: all 0.22s ease-in-out;
+    }
+    .panel-comentarios.oculto { display: none; }
+
+    /* Flechas pequeñas e independientes de Limpiar: ◀ esconde el panel (en su cabecera), ▶ lo vuelve a mostrar */
+    .flecha-mini, .flecha-mostrar {
+      width: 26px; height: 26px; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(255, 255, 255, 0.15); color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 8px;
+      font-size: 11px; line-height: 1; cursor: pointer; transition: background 0.15s;
+    }
+    .flecha-mini:hover, .flecha-mostrar:hover { background: rgba(255, 255, 255, 0.3); }
+    .flecha-mostrar {
+      position: absolute; top: 68px; left: 14px; z-index: 11; display: none;
+      background: rgba(99, 0, 204, 0.92); border-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    }
+    .flecha-mostrar.visible { display: inline-flex; }
+    .panel-cabecera {
+      padding: 10px 14px;
+      background: rgba(49, 40, 89, 0.7);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+    .btn-toggle-panel {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border-radius: 8px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      transition: background 0.15s;
+    }
+    .btn-toggle-panel:hover { background: rgba(255, 255, 255, 0.3); }
+
+    .btn-limpiar-panel {
+      background: rgba(239, 68, 68, 0.25);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      border-radius: 8px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+    .btn-limpiar-panel:hover {
+      background: rgba(239, 68, 68, 0.5);
+      color: #fff;
+    }
+    .btn-limpiar-panel.listo {
+      background: rgba(34, 197, 94, 0.4);
+      border-color: #22c55e;
+      color: #4ade80;
+    }
+
+
+    .panel-cuerpo {
+      padding: 10px 12px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .caja-comentario {
+      background: rgba(26, 20, 51, 0.85);
+      border: 1px solid rgba(79, 67, 130, 0.6);
+      border-radius: 10px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .caja-cabecera {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .caja-titulo {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .btn-copiar-mini {
+      background: rgba(99, 0, 204, 0.6);
+      border: 1px solid rgba(210, 184, 255, 0.3);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-copiar-mini:hover { background: var(--primary-h); border-color: var(--accent); }
+    .btn-copiar-mini.copiado { background: #15803d; border-color: #22c55e; }
+    .comentario-area {
+      width: 100%;
+      background: rgba(13, 10, 26, 0.95);
+      border: 1px solid rgba(79, 67, 130, 0.8);
+      border-radius: 6px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      padding: 7px 8px;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+    .comentario-area:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.3);
+    }
+
+    .pie-video { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 26px 14px 10px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.7)); color: #fff; font-size: 0.82rem; }
+    button.chico { padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border); background: rgba(49, 40, 89, 0.9); color: #fff; font: 700 0.82rem 'Plus Jakarta Sans', 'Segoe UI', sans-serif; cursor: pointer; }
+    button.chico:hover { background: var(--primary); border-color: var(--accent); }
+
+    /* ===== TEMA CLARO (lo activa WORK SPACE con ?tema=claro) ===== */
+    html[data-tema="claro"] .panel-comentarios { background: rgba(255, 255, 255, 0.97); border-color: #e1e3ec; box-shadow: 0 12px 30px rgba(27, 29, 42, 0.30); }
+    html[data-tema="claro"] .panel-cabecera { background: #f1f2f8; border-bottom: 1px solid #e1e3ec; color: #1b1d2a; }
+    html[data-tema="claro"] .flecha-mini, html[data-tema="claro"] .btn-toggle-panel { background: #e6e8f2; color: #1b1d2a; border-color: #c9cbe0; }
+    html[data-tema="claro"] .flecha-mini:hover, html[data-tema="claro"] .btn-toggle-panel:hover { background: #d9dcec; }
+    html[data-tema="claro"] .btn-limpiar-panel { background: rgba(179, 38, 30, 0.08); border-color: rgba(179, 38, 30, 0.45); color: #b3261e; }
+    html[data-tema="claro"] .btn-limpiar-panel:hover { background: #b3261e; color: #fff; }
+    html[data-tema="claro"] .btn-limpiar-panel.listo { background: rgba(20, 128, 74, 0.12); border-color: #14804a; color: #14804a; }
+    html[data-tema="claro"] .panel-cabecera span[style*="color:#fff"] { color: #1b1d2a !important; }
+    html[data-tema="claro"] .caja-comentario { background: #f5f6fa; border-color: #e1e3ec; }
+    html[data-tema="claro"] .caja-titulo { color: #6300CC; }
+    html[data-tema="claro"] .comentario-area { background: #ffffff; color: #1b1d2a; border-color: #c9cbe0; }
+    html[data-tema="claro"] .comentario-area:focus { border-color: #6300CC; box-shadow: 0 0 0 2px rgba(99, 0, 204, 0.18); }
+    html[data-tema="claro"] #estado { background: rgba(255, 255, 255, 0.97); color: #1b1d2a; border-color: #c9cbe0; }
+    html[data-tema="claro"] #estado.error { color: #a15c07; border-color: #e0b04a; }
+    html[data-tema="claro"] #estado.ok { color: #14804a; border-color: #86c9a5; }
+
+    /* ===== MODO VISOR (Habi Workspace lo abre con ?visor=1): solo el visualizador y el botón a la derecha ===== */
+    html[data-visor="1"] #panelComentarios, html[data-visor="1"] #btnMostrarPanel { display: none !important; }
+    html[data-visor="1"] .barra-sup { left: auto; right: 14px; }
+    html[data-visor="1"] #estado { left: 14px; max-width: calc(100vw - 230px); }
+  </style>
+</head>
+<body>
+  <!-- VISUALIZADOR A PANTALLA COMPLETA de lo que se graba -->
+  <div class="vista-caja" id="vistaCaja">
+    <video id="videoPrevia" autoplay muted playsinline></video>
+    <canvas id="canvasTile"></canvas>
+    <div class="vista-mensaje" id="vistaMensaje">Pulsa <b>Abrir grabador</b> para empezar. Aquí verás lo que grabas.</div>
+
+    <div class="barra-sup">
+      <button class="abrir" id="btnAbrir" type="button" onclick="abrirGrabador(false)">🎥 Abrir grabador</button>
+    </div>
+    <p id="estado" role="status" aria-live="polite"></p>
+
+    <!-- FLECHA PARA MOSTRAR EL PANEL CUANDO ESTÁ ESCONDIDO -->
+    <button type="button" class="flecha-mostrar" id="btnMostrarPanel" onclick="alternarPanelComentarios()" title="Mostrar el panel de comentarios">▶</button>
+
+    <!-- PANEL DE COMENTARIOS FLOTANTE (LADO IZQUIERDO) -->
+    <div id="panelComentarios" class="panel-comentarios">
+      <div class="panel-cabecera">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:16px;">📋</span>
+          <span style="font-weight:800; font-size:0.88rem; color:#fff;">Comentarios</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button type="button" class="btn-limpiar-panel" id="btnLimpiarComentarios" onclick="limpiarComentarios()" title="Restaurar los comentarios para una nueva visita">🧹 Limpiar</button>
+          <button type="button" class="flecha-mini" id="btnTogglePanel" onclick="alternarPanelComentarios()" title="Esconder el panel de comentarios">◀</button>
+        </div>
+      </div>
+
+      <div class="panel-cuerpo" id="panelCuerpo">
+        <!-- 1. COMENTARIO LIBRE -->
+        <div class="caja-comentario">
+          <div class="caja-cabecera">
+            <span class="caja-titulo">📝 Comentario Libre</span>
+            <button type="button" class="btn-copiar-mini" onclick="copiarComentario('txtLibre', this)">📋 Copiar</button>
+          </div>
+          <textarea id="txtLibre" class="comentario-area" rows="3" placeholder="Escribe libremente aquí tu comentario..."></textarea>
+        </div>
+
+        <!-- 2. PINTURA Y REMOSOFT -->
+        <div class="caja-comentario">
+          <div class="caja-cabecera">
+            <span class="caja-titulo">🎨 Pintura y Aseo</span>
+            <button type="button" class="btn-copiar-mini" onclick="copiarComentario('txtComentario1', this)">📋 Copiar</button>
+          </div>
+          <textarea id="txtComentario1" class="comentario-area" rows="4">PRIMERA VISITA - AUTOVISITA - REMOSOFT
+#  manos de pintura + 1 mano de pintura techo + Boquilla + Bombillos + Aseo + Llave Maestra + Kit Covid.</textarea>
+        </div>
+
+        <!-- 3. ESPACIOS -->
+        <div class="caja-comentario">
+          <div class="caja-cabecera">
+            <span class="caja-titulo">🏠 Espacios</span>
+            <button type="button" class="btn-copiar-mini" onclick="copiarComentario('txtComentario2', this)">📋 Copiar</button>
+          </div>
+          <textarea id="txtComentario2" class="comentario-area" rows="8">PRIMERA VISITA - AUTOVISITA - REMOSOFT
+Sala:
+Cocina:
+Habitación 1:
+Habitación 2:
+Habitación 3:
+Baño 1:
+Baño 2:</textarea>
+        </div>
+
+        <!-- 4. MEDIDORES Y SERVICIOS -->
+        <div class="caja-comentario">
+          <div class="caja-cabecera">
+            <span class="caja-titulo">⚡ Medidores y Servicios</span>
+            <button type="button" class="btn-copiar-mini" onclick="copiarComentario('txtComentario3', this)">📋 Copiar</button>
+          </div>
+          <textarea id="txtComentario3" class="comentario-area" rows="12">PRIMERA VISITA - AUTOVISITA - REMOSOFT
+VALIDACION DE MEDIDORES
+Agua: SI
+Gas: SI
+Energia: SI
+
+VALIDACION DE SERVICIO
+Agua: SI
+Gas: SI
+Energia: SI
+
+Valor Negociado($)
+
+El inmueble se encuentra habitado, se logran validar todos los espacios del inmueble y servicios públicos. Apartamento/Casa que consta de 3 habitaciones, estudio, 2 baños, sala comedor, cocina y zona de lavado.</textarea>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="pie-video">
+      <span id="vistaInfo"></span>
+      <button type="button" class="chico" id="btnAjuste" onclick="alternarAjuste()" title="Detecta el cuadro de Meet de quien tiene la cámara encendida y lo muestra completo">Ajuste: cuadro de cámara</button>
+    </div>
+  </div>
+
+  <script>
+    var NOMBRE_VENTANA = 'HABI_RECORDER';
+    var FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%237c00ff'/%3E%3Cpath d='M256 100 C270 100 282 108 385 208 C415 237 420 252 420 290 L420 370 C420 405 395 420 360 420 L152 420 C117 420 92 405 92 370 L92 290 C92 252 97 237 127 208 C230 108 242 100 256 100 Z' fill='%23ffffff'/%3E%3Ccircle cx='388' cy='145' r='22' fill='%23ff5232'/%3E%3Ctext x='256' y='355' font-family='Arial' font-weight='900' font-size='115' fill='%237c00ff' text-anchor='middle'%3Ehabi%3C/text%3E%3C/svg%3E";
+    var ventanaGrabador = null;
+    // Dirección donde está alojado el grabador (p. ej. GitHub Pages). Si está vacía se usa el grabador interno.
+    var URL_GRABADOR_EXTERNA = 'https://jairolaiton-web.github.io/HRH/';
+
+    var timerEstado = null;
+    function mostrarEstado(texto, tipo) {
+      var e = document.getElementById('estado');
+      clearTimeout(timerEstado);
+      if (tipo === 'error') { e.textContent = texto; e.className = 'error'; }
+      else if (tipo === 'ok' && texto) {
+        e.textContent = texto; e.className = 'ok';
+        timerEstado = setTimeout(function () { e.textContent = ''; e.className = ''; }, 2500);
+      }
+      else { e.textContent = ''; e.className = ''; }
+    }
+
+    function grabadorCargado(w) {
+      try { return !!(w && !w.closed && w.document && w.document.getElementById('marcaGrabador')); }
+      catch (e) { return false; }
+    }
+
+    // ─── GRABADOR COMO PESTAÑA INDEPENDIENTE ───────────────────────────────────
+    var URL_GRABADOR = '';  // se calcula la primera vez
+    var abriendoGrabador = false;
+
+    function _getUrlGrabador() {
+      if (URL_GRABADOR) return URL_GRABADOR;
+      // La URL base del script: quitar query string y añadir ?page=grabador
+      var base = window.location.href.split('?')[0];
+      URL_GRABADOR = base + '?page=grabador';
+      return URL_GRABADOR;
+    }
+
+    function enfocarGrabadorExistente() {
+      if (!ventanaGrabador || ventanaGrabador.closed) { return false; }
+      try { ventanaGrabador.focus(); } catch (e) {}
+      try {
+        if (URL_GRABADOR_EXTERNA) {
+          ventanaGrabador.postMessage({ habi: 'enfocar' }, origenGrabador());
+          // Si estaba minimizada o detrás de otras ventanas, focus() no basta: re-apuntar a esa misma ventana la trae al frente
+          // (solo cambia el # de la dirección, así que el grabador NO se recarga ni pierde lo que esté grabando).
+          window.open(URL_GRABADOR_EXTERNA + '#f' + Date.now(), NOMBRE_VENTANA);
+        }
+      } catch (e2) {}
+      return true;
+    }
+
+    function abrirGrabador(automatico) {
+      if (ventanaGrabador && !ventanaGrabador.closed) {
+        if (!automatico) {
+          enfocarGrabadorExistente();
+        }
+        return;
+      }
+      if (grabadorCargado(ventanaGrabador)) {
+        if (!automatico) {
+          enfocarGrabadorExistente();
+        }
+        return;
+      }
+      if (automatico || abriendoGrabador) return;
+
+      abriendoGrabador = true;
+      setTimeout(function () { abriendoGrabador = false; }, 500);
+
+      if (URL_GRABADOR_EXTERNA) {
+        var rasgos = '';
+        if (window.MODO_VISOR) {
+          var sw = window.screen.availWidth || 1200, sh = window.screen.availHeight || 800;
+          var sl = window.screen.availLeft || 0, st = window.screen.availTop || 0;
+          var mitad = Math.floor(sw / 2);
+          rasgos = 'popup=yes,left=' + (sl + sw - mitad) + ',top=' + st + ',width=' + mitad + ',height=' + sh;
+          // La última posición del grabador (también si estaba en la segunda pantalla) manda sobre la mitad por defecto
+          try {
+            var gp = JSON.parse(localStorage.getItem('habi_pos_grabador') || 'null');
+            if (gp && gp.w > 200 && gp.h > 200) { rasgos = 'popup=yes,left=' + gp.x + ',top=' + gp.y + ',width=' + gp.w + ',height=' + gp.h; }
+          } catch (eP) {}
+        }
+        // Primero se busca la ventana ya abierta con ese nombre (sin recargarla): si existe, solo se trae al frente.
+        // window.open('') con un nombre existente devuelve esa ventana; si no existía, crea una en blanco y se le carga el grabador.
+        var ext = window.open('', NOMBRE_VENTANA, rasgos);
+        if (ext) {
+          var yaAbierta = false;
+          try { yaAbierta = (ext.location.href !== 'about:blank'); } catch (eOrigen) { yaAbierta = true; }   // otro origen = ya es el grabador
+          if (yaAbierta) {
+            ventanaGrabador = ext;
+            enfocarGrabadorExistente();
+            abriendoGrabador = false;
+            return;
+          }
+          try { ext.location.href = URL_GRABADOR_EXTERNA; } catch (eNav) { ext = window.open(URL_GRABADOR_EXTERNA, NOMBRE_VENTANA, rasgos); }
+        }
+        if (!ext) {
+          abriendoGrabador = false;
+          mostrarEstado('⚠️ El navegador bloqueó la pestaña. Permite ventanas emergentes para este sitio.', 'error');
+          return;
+        }
+        ventanaGrabador = ext;
+        try { ventanaGrabador.focus(); } catch (e3) {}
+        return;
+      }
+
+      // Pestaña nueva de nivel superior (no dentro del marco de Apps Script).
+      // Así el navegador permite pedir pantalla/micrófono y abrir la ventana flotante.
+      var tab = window.open('', NOMBRE_VENTANA);
+      if (!tab) {
+        mostrarEstado('⚠️ El navegador bloqueó la pestaña. Permite ventanas emergentes para este sitio.', 'error');
+        return;
+      }
+      ventanaGrabador = tab;
+      try {
+        tab.document.open();
+        tab.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>HABI RECORDER</title></head><body style="margin:0;background:#111827;color:#fff;font:15px Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh">Cargando grabador…</body></html>');
+        tab.document.close();
+      } catch (e0) {}
+
+      var btn = document.getElementById('btnAbrir');
+      btn.disabled = true;
+      google.script.run
+        .withSuccessHandler(function (r) {
+          btn.disabled = false;
+          if (!r || !r.html || r.html.indexOf('<html') === -1) {
+            mostrarEstado('⚠️ No se pudo cargar el grabador' + (r && r.motivo ? ': ' + r.motivo : '.'), 'error');
+            return;
+          }
+          try {
+            // Se carga como página propia (blob:), igual que el HRECORDER.html suelto,
+            // para que el navegador permita pantalla, micrófono y la ventana flotante.
+            var blobUrl = URL.createObjectURL(new Blob([r.html], { type: 'text/html' }));
+            tab.location.href = blobUrl;
+          } catch (err) {
+            mostrarEstado('⚠️ No se pudo escribir el grabador en la pestaña: ' + (err && err.message ? err.message : err), 'error');
+          }
+        })
+        .withFailureHandler(function (err) {
+          btn.disabled = false;
+          mostrarEstado('⚠️ Error cargando el grabador: ' + (err && err.message ? err.message : err), 'error');
+        })
+        .obtenerHtmlGrabador();
+    }
+
+    setInterval(function () {
+      if (ventanaGrabador && ventanaGrabador.closed) {
+        ventanaGrabador = null;
+        mostrarEstado('El grabador se cerró. Pulsa «🎥 Abrir grabador» para volver a abrirlo.');
+      }
+    }, 1500);
+
+    var vistaOculta = false;
+    var verPantallaCompleta = false;
+
+    function leerEstadoGrabador() {
+      var w = ventanaGrabador;
+      if (!grabadorCargado(w)) { return null; }
+      try {
+        var stream = w.eval('(typeof screenStream !== "undefined" && screenStream && screenStream.active) ? screenStream : null');
+        var rec = JSON.parse(w.eval('JSON.stringify({ zona: (typeof mediaRecorder !== "undefined" && mediaRecorder && mediaRecorder.state === "recording") ? zonaActual : "", general: (typeof mediaRecorderGeneral !== "undefined" && mediaRecorderGeneral && mediaRecorderGeneral.state === "recording") ? 1 : 0, completo: (typeof mediaRecorderCompleto !== "undefined" && mediaRecorderCompleto && mediaRecorderCompleto.state === "recording") ? 1 : 0 })'));
+        return { stream: stream, rec: rec };
+      } catch (e) { return null; }
+    }
+
+    function ponerMensaje(html, boton) {
+      var caja = document.getElementById('vistaCaja');
+      caja.className = 'vista-caja';
+      var msg = document.getElementById('vistaMensaje');
+      msg.innerHTML = html;
+      if (boton) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'chico'; b.textContent = boton.texto; b.onclick = boton.accion;
+        msg.appendChild(b);
+      }
+      var v = document.getElementById('videoPrevia');
+      if (v.srcObject) { v.srcObject = null; }
+    }
+
+    function alternarVista() {
+      vistaOculta = !vistaOculta;
+      var bv = document.getElementById('btnVista'); if (bv) { bv.textContent = vistaOculta ? 'Mostrar vista previa' : 'Ocultar vista previa'; }
+      actualizarVistaPrevia();
+    }
+
+    // ─── VISTA PREVIA DESDE EL GRABADOR ALOJADO (conexión local entre ventanas, sin servidores) ───
+    var SESION = Math.random().toString(36).slice(2);
+    var pcVista = null, streamRemoto = null, superficieRemota = '';
+
+    function esperarIce(pc) {
+      return new Promise(function (ok) {
+        if (pc.iceGatheringState === 'complete') { ok(); return; }
+        var t = setTimeout(ok, 2500);
+        pc.addEventListener('icegatheringstatechange', function () {
+          if (pc.iceGatheringState === 'complete') { clearTimeout(t); ok(); }
+        });
+      });
+    }
+
+    function limpiarVistaRemota() {
+      if (pcVista) { try { pcVista.close(); } catch (e) {} pcVista = null; }
+      streamRemoto = null; superficieRemota = '';
+    }
+
+    function origenGrabador() { try { return new URL(URL_GRABADOR_EXTERNA).origin; } catch (e) { return ''; } }
+
+    window.addEventListener('message', async function (ev) {
+      if (!URL_GRABADOR_EXTERNA || ev.origin !== origenGrabador() || !ev.data || !ev.data.habi) { return; }
+      if (ev.data.habi === 'hola') {
+        if (!ventanaGrabador || ventanaGrabador.closed) { ventanaGrabador = ev.source; }
+        var ps = ev.data.pos;
+        if (ps && ps.x > -20000 && ps.y > -20000 && ps.w > 200 && ps.h > 200) { try { localStorage.setItem('habi_pos_grabador', JSON.stringify(ps)); } catch (eS) {} }
+        return;
+      }
+      if (ev.data.habi === 'cerrado') {
+        if (ventanaGrabador === ev.source) {
+          ventanaGrabador = null;
+          limpiarVistaRemota();
+          mostrarEstado('El grabador se cerró. Pulsa «🎥 Abrir grabador» para volver a abrirlo.');
+        }
+        return;
+      }
+      if (ev.data.habi === 'fin') { limpiarVistaRemota(); return; }
+      if (ev.data.habi !== 'oferta') { return; }
+      try {
+        limpiarVistaRemota();
+        var pc = new RTCPeerConnection({ iceServers: [] });
+        pcVista = pc;
+        superficieRemota = ev.data.superficie || '';
+        pc.ontrack = function (e) { streamRemoto = (e.streams && e.streams[0]) || new MediaStream([e.track]); };
+        pc.onconnectionstatechange = function () {
+          if (pc.connectionState === 'failed' || pc.connectionState === 'closed') { if (pcVista === pc) { limpiarVistaRemota(); } }
+        };
+        await pc.setRemoteDescription({ type: 'offer', sdp: ev.data.sdp });
+        var resp = await pc.createAnswer();
+        await pc.setLocalDescription(resp);
+        await esperarIce(pc);
+        ev.source.postMessage({ habi: 'respuesta', sesion: SESION, sdp: pc.localDescription.sdp }, ev.origin);
+      } catch (err) {
+        limpiarVistaRemota();
+        mostrarEstado('⚠️ No se pudo conectar la vista previa: ' + (err && err.message ? err.message : err), 'error');
+      }
+    });
+
+    // Mientras no haya vista conectada, se la pide al grabador (también tras recargar este visualizador)
+    setInterval(function () {
+      if (!URL_GRABADOR_EXTERNA || !ventanaGrabador || ventanaGrabador.closed) { return; }
+      if (streamRemoto && streamRemoto.active) { return; }
+      try { ventanaGrabador.postMessage({ habi: 'solicitar', sesion: SESION }, origenGrabador()); } catch (e) {}
+    }, 2000);
+    setInterval(function () { enviarAjusteAlGrabador(); }, 1000);
+
+    function estadoRemoto() {
+      if (ventanaGrabador && !ventanaGrabador.closed && streamRemoto && streamRemoto.active) {
+        return { stream: streamRemoto, superficie: superficieRemota };
+      }
+      return null;
+    }
+
+    function actualizarVistaPrevia() {
+      var est = URL_GRABADOR_EXTERNA ? estadoRemoto() : leerEstadoGrabador();
+      if (!est) {
+        if (ventanaGrabador && !ventanaGrabador.closed && URL_GRABADOR_EXTERNA) { ponerMensaje('En el grabador pulsa <b>Activar Permisos y Pantalla</b> y elige la pestaña que quieres ver. Aquí se mostrará a pantalla completa' + (window.MODO_VISOR ? '.' : ', junto a tus comentarios.')); }
+        else if (ventanaGrabador && !ventanaGrabador.closed) { ponerMensaje('Cargando el grabador…'); }
+        else { ponerMensaje('Pulsa <b>Abrir grabador</b> para empezar. Aquí verás lo que grabas.'); }
+        return;
+      }
+      if (!est.stream) { verPantallaCompleta = false; ponerMensaje('Aún no compartes ninguna pantalla. En el grabador pulsa <b>Activar Permisos y Pantalla</b> y elige qué compartir.'); return; }
+      if (vistaOculta) { ponerMensaje('Vista previa oculta.'); return; }
+
+      var superficie = '';
+      if (est.superficie !== undefined) { superficie = est.superficie; }
+      else { try { superficie = est.stream.getVideoTracks()[0].getSettings().displaySurface || ''; } catch (e) {} }
+      if (superficie === 'monitor' && !verPantallaCompleta) {
+        ponerMensaje('Estás compartiendo <b>toda la pantalla</b>. La vista previa se oculta para que no se repita dentro de sí misma y no aparezca en tu video.', { texto: 'Mostrar de todos modos', accion: function () { verPantallaCompleta = true; actualizarVistaPrevia(); } });
+        return;
+      }
+
+      var video = document.getElementById('videoPrevia');
+      if (video.srcObject !== est.stream) { video.srcObject = est.stream; }
+      var p = video.play(); if (p && p.catch) { p.catch(function () {}); }
+      document.getElementById('vistaCaja').className = 'vista-caja en-vivo' + (ajusteAuto ? ' ajuste' : '');
+      document.getElementById('vistaInfo').textContent = (superficie ? 'Compartiendo: ' + (superficie === 'browser' ? 'una pestaña' : (superficie === 'window' ? 'una ventana' : 'toda la pantalla')) + '.' : '');
+    }
+
+    setInterval(actualizarVistaPrevia, 600);
+
+    // ─── AJUSTE AUTOMÁTICO: detecta el cuadro de Meet con la cámara encendida y lo muestra completo ───
+    // Solo cambia lo que ves en este visualizador; el video que se graba no se toca.
+    var ajusteAuto = true;
+    try { if (localStorage.getItem('habi_ajuste_cuadro') === '0') { ajusteAuto = false; } } catch (e) {}
+    var rectTile = null, rectObjetivo = null, detCanvas = null, detCtx = null;
+
+    // Memoria del último cuadro con cámara (se conserva al cambiar de modo y al recargar):
+    // al volver a "cuadro de cámara" el enfoque es inmediato aunque en ese instante no se pueda detectar de nuevo.
+    var CLAVE_CUADRO = 'habi_cuadro_v1', memCuadro = null;
+    try { var rawMem = localStorage.getItem(CLAVE_CUADRO); if (rawMem) { memCuadro = JSON.parse(rawMem); } } catch (e) { memCuadro = null; }
+    function guardarMemCuadro(r, vw, vh) {
+      memCuadro = { r: { fx: r.x / vw, fy: r.y / vh, fw: r.w / vw, fh: r.h / vh }, l: r.l ? { fx: r.l.x / vw, fy: r.l.y / vh, fw: r.l.w / vw, fh: r.l.h / vh } : null };
+      try { localStorage.setItem(CLAVE_CUADRO, JSON.stringify(memCuadro)); } catch (e) {}
+    }
+    function rectDeMem(video) {
+      if (!memCuadro || !memCuadro.r || !video.videoWidth) { return null; }
+      var vw = video.videoWidth, vh = video.videoHeight, m = memCuadro.r;
+      if (!(m.fw > 0.03 && m.fh > 0.03)) { return null; }
+      return { x: m.fx * vw, y: m.fy * vh, w: m.fw * vw, h: m.fh * vh };
+    }
+
+    function pintarBotonAjuste() {
+      var b = document.getElementById('btnAjuste');
+      if (b) { b.textContent = ajusteAuto ? 'Ajuste: cuadro de cámara' : 'Ajuste: pantalla completa'; }
+    }
+    // El grabador usa este dato para que su botón de captura tome el mismo cuadro que ves aquí
+    function enviarAjusteAlGrabador() {
+      try {
+        if (!URL_GRABADOR_EXTERNA || !ventanaGrabador || ventanaGrabador.closed) { return; }
+        var l = ultimaDeteccion && ultimaDeteccion.l ? ultimaDeteccion.l : null;
+        var cuadro = null;
+        if (ajusteAuto && l) { cuadro = { fx: l.x / l.vw, fy: l.y / l.vh, fw: l.w / l.vw, fh: l.h / l.vh }; }
+        else if (ajusteAuto && memCuadro && memCuadro.l) { cuadro = memCuadro.l; }
+        ventanaGrabador.postMessage({ habi: 'ajuste', activo: !!ajusteAuto, cuadro: cuadro }, origenGrabador());
+      } catch (e) {}
+    }
+    function alternarAjuste() {
+      ajusteAuto = !ajusteAuto;
+      try { localStorage.setItem('habi_ajuste_cuadro', ajusteAuto ? '1' : '0'); } catch (e) {}
+      rectTile = null; sinCuadro = 0; ultimaLectura = 0;   // el último cuadro conocido se conserva: el enfoque es inmediato
+      pintarBotonAjuste();
+      enviarAjusteAlGrabador();
+      actualizarVistaPrevia();
+      // Aplica o quita el enfoque al instante sobre el video que ya se está mostrando (sin esperar al ciclo de 600 ms)
+      var cajaV = document.getElementById('vistaCaja'), vidV = document.getElementById('videoPrevia');
+      if (vidV && vidV.videoWidth && vidV.srcObject && cajaV.className.indexOf('en-vivo') !== -1) {
+        cajaV.className = 'vista-caja en-vivo' + (ajusteAuto ? ' ajuste' : '');
+      }
+      if (ajusteAuto) { dibujarAjuste(); setTimeout(function () { actualizarDeteccion(); }, 60); }
+    }
+
+    /* Devuelve {x,y,w,h} en píxeles de la fuente (video o imagen), o null si no hay un cuadro claro.
+       Idea: el fondo de Meet y los cuadros sin cámara (avatares) son colores PLANOS que ocupan mucho espacio;
+       el video de la cámara, aunque sea oscuro o borroso, nunca es plano ni coincide con esos colores. */
+    function detectarCuadroCamara(video) {
+      var vw = video.videoWidth || video.naturalWidth, vh = video.videoHeight || video.naturalHeight;
+      if (!vw || !vh) { return null; }
+      var W = 384, H = Math.max(16, Math.round(W * vh / vw));
+      if (!detCanvas) { detCanvas = document.createElement('canvas'); detCtx = detCanvas.getContext('2d', { willReadFrequently: true }); }
+      detCanvas.width = W; detCanvas.height = H; detCtx.imageSmoothingEnabled = false;   // sin suavizar: conserva la textura propia del video
+      var d;
+      try { detCtx.drawImage(video, 0, 0, W, H); d = detCtx.getImageData(0, 0, W, H).data; } catch (e) { return null; }
+      var B = 4, bw = Math.floor(W / B), bh = Math.floor(H / B), total = bw * bh;
+      var plano = new Uint8Array(total), desvs = new Float32Array(total), mr = new Float32Array(total), mg = new Float32Array(total), mb = new Float32Array(total);
+      var bx, by, x, y, k;
+      for (by = 0; by < bh; by++) {
+        for (bx = 0; bx < bw; bx++) {
+          var sl = 0, sl2 = 0, sr = 0, sg = 0, sb = 0, n = 0;
+          for (y = 0; y < B; y++) {
+            for (x = 0; x < B; x++) {
+              var i = ((by * B + y) * W + (bx * B + x)) * 4;
+              var l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              sl += l; sl2 += l * l; sr += d[i]; sg += d[i + 1]; sb += d[i + 2]; n++;
+            }
+          }
+          var media = sl / n, desv = Math.sqrt(Math.max(0, sl2 / n - media * media)), idx = by * bw + bx;
+          mr[idx] = sr / n; mg[idx] = sg / n; mb[idx] = sb / n;
+          desvs[idx] = desv;
+          plano[idx] = desv < 2 ? 1 : 0;
+        }
+      }
+      // Colores planos dominantes (fondo de Meet, cuadros con avatar, franjas negras): ocupan > 6% de la imagen
+      var grupos = [];
+      for (k = 0; k < total; k++) {
+        if (!plano[k]) { continue; }
+        var g, enc = null;
+        for (g = 0; g < grupos.length; g++) {
+          var dr = grupos[g].r - mr[k], dg = grupos[g].g - mg[k], db = grupos[g].b - mb[k];
+          if (dr * dr + dg * dg + db * db < 14 * 14) { enc = grupos[g]; break; }
+        }
+        if (enc) { enc.n++; } else if (grupos.length < 60) { grupos.push({ r: mr[k], g: mg[k], b: mb[k], n: 1 }); }
+      }
+      var fondos = grupos.filter(function (q) { return q.n > total * 0.06; });
+      var video = new Uint8Array(total);
+      for (k = 0; k < total; k++) {
+        if (desvs[k] >= 4) { video[k] = 1; continue; }      // mucha variación: es imagen real (el ruido de compresión de Meet queda por debajo)
+        var esFondo = false, f;
+        for (f = 0; f < fondos.length; f++) {
+          var er = fondos[f].r - mr[k], eg = fondos[f].g - mg[k], eb = fondos[f].b - mb[k];
+          if (er * er + eg * eg + eb * eb < 16 * 16) { esFondo = true; break; }
+        }
+        video[k] = esFondo ? 0 : 1;
+      }
+      // Densidad: un bloque cuenta solo si la mayoría de su vecindario también es video (descarta texto e íconos sueltos)
+      var den = new Uint8Array(total), dx, dy;
+      for (by = 0; by < bh; by++) {
+        for (bx = 0; bx < bw; bx++) {
+          var c = 0, t = 0;
+          for (dy = -1; dy <= 1; dy++) {
+            for (dx = -1; dx <= 1; dx++) {
+              var xx = bx + dx, yy = by + dy;
+              if (xx < 0 || yy < 0 || xx >= bw || yy >= bh) { continue; }
+              t++; c += video[yy * bw + xx];
+            }
+          }
+          den[by * bw + bx] = (c / t >= 0.6) ? 1 : 0;
+        }
+      }
+      // Erosión: quita puentes finos (barra de botones, textos) que pegan el cuadro con otras cosas
+      var ero = new Uint8Array(total), R = 2;
+      for (by = 0; by < bh; by++) {
+        for (bx = 0; bx < bw; bx++) {
+          var todo = 1;
+          for (dy = -R; dy <= R && todo; dy++) {
+            for (dx = -R; dx <= R; dx++) {
+              var ex2 = bx + dx, ey2 = by + dy;
+              if (ex2 < 0 || ey2 < 0 || ex2 >= bw || ey2 >= bh) { continue; }
+              if (!den[ey2 * bw + ex2]) { todo = 0; break; }
+            }
+          }
+          ero[by * bw + bx] = todo;
+        }
+      }
+      den = ero;
+      // Componente conexo más grande
+      var vis = new Uint8Array(total), mejor = null, comp = new Int32Array(total), idComp = 0;
+      for (k = 0; k < total; k++) {
+        if (!den[k] || vis[k]) { continue; }
+        var pila = [k], area = 0, x0 = bw, y0 = bh, x1 = 0, y1 = 0;
+        vis[k] = 1; idComp++; comp[k] = idComp;
+        while (pila.length) {
+          var p = pila.pop(), px = p % bw, py = (p - px) / bw;
+          area++;
+          if (px < x0) { x0 = px; } if (px > x1) { x1 = px; } if (py < y0) { y0 = py; } if (py > y1) { y1 = py; }
+          var vec = [[px - 1, py], [px + 1, py], [px, py - 1], [px, py + 1]], q;
+          for (q = 0; q < 4; q++) {
+            var nx = vec[q][0], ny = vec[q][1];
+            if (nx < 0 || ny < 0 || nx >= bw || ny >= bh) { continue; }
+            var ni = ny * bw + nx;
+            if (den[ni] && !vis[ni]) { vis[ni] = 1; comp[ni] = idComp; pila.push(ni); }
+          }
+        }
+        if (!mejor || area > mejor.area) { mejor = { id: idComp, area: area, x0: x0, y0: y0, x1: x1, y1: y1 }; }
+      }
+      if (!mejor) { return null; }
+      // Afinar: si el cuadro quedó pegado a una barra (botones de Meet) o a una cola, se queda solo con el rectángulo del video
+      (function () {
+        var rc = [], yy2, xx2, wm, lim, ya = -1, yb = -1, runA = -1, mejorRun = null, cc;
+        for (yy2 = mejor.y0; yy2 <= mejor.y1; yy2++) { var cnt = 0; for (xx2 = mejor.x0; xx2 <= mejor.x1; xx2++) { if (comp[yy2 * bw + xx2] === mejor.id) { cnt++; } } rc.push(cnt); }
+        var orden = rc.filter(function (v) { return v > 0; }).sort(function (a, b) { return a - b; });
+        if (!orden.length) { return; }
+        wm = orden[Math.floor(orden.length * 0.5)];
+        lim = wm * 1.3;
+        for (yy2 = 0; yy2 <= rc.length; yy2++) {
+          var bueno = yy2 < rc.length && rc[yy2] >= wm * 0.5 && rc[yy2] <= lim;
+          if (bueno && runA < 0) { runA = yy2; }
+          if (!bueno && runA >= 0) { if (!mejorRun || (yy2 - runA) > mejorRun.n) { mejorRun = { a: runA, n: yy2 - runA }; } runA = -1; }
+        }
+        if (!mejorRun) { return; }
+        ya = mejor.y0 + mejorRun.a; yb = mejor.y0 + mejorRun.a + mejorRun.n - 1;
+        var nx0 = bw, nx1 = 0, altura = yb - ya + 1;
+        for (xx2 = mejor.x0; xx2 <= mejor.x1; xx2++) {
+          cc = 0; for (yy2 = ya; yy2 <= yb; yy2++) { if (comp[yy2 * bw + xx2] === mejor.id) { cc++; } }
+          if (cc >= altura * 0.5) { if (xx2 < nx0) { nx0 = xx2; } if (xx2 > nx1) { nx1 = xx2; } }
+        }
+        if (nx1 < nx0) { return; }
+        var areaN = 0; for (yy2 = ya; yy2 <= yb; yy2++) { for (xx2 = nx0; xx2 <= nx1; xx2++) { if (comp[yy2 * bw + xx2] === mejor.id) { areaN++; } } }
+        mejor = { id: mejor.id, area: areaN, x0: nx0, y0: ya, x1: nx1, y1: yb };
+      })();
+      var caja = (mejor.x1 - mejor.x0 + 1) * (mejor.y1 - mejor.y0 + 1);
+      if (mejor.area < total * 0.015 || mejor.area < caja * 0.6) { return null; }         // muy pequeño o no es un rectángulo lleno
+      if ((mejor.x1 - mejor.x0 + 1 + 2 * R) * (mejor.y1 - mejor.y0 + 1 + 2 * R) > total * 0.9) { return null; }   // ya ocupa casi todo: no hay nada que recortar
+      var ax0 = Math.max(0, mejor.x0 - R), ay0 = Math.max(0, mejor.y0 - R);       // se devuelve lo que quitó la erosión
+      var ax1 = Math.min(bw - 1, mejor.x1 + R), ay1 = Math.min(bh - 1, mejor.y1 + R);
+      // Recorte fino: quita filas/columnas de los bordes que no son imagen continua (barra de botones, huecos con el fondo)
+      function filaVideo(yy, a, b) { var c2 = 0, u; for (u = a; u <= b; u++) { c2 += video[yy * bw + u]; } return c2 / (b - a + 1); }
+      function colVideo(xx, a, b) { var c2 = 0, u; for (u = a; u <= b; u++) { c2 += video[u * bw + xx]; } return c2 / (b - a + 1); }
+      var t, minF = 0.82;
+      for (t = 0; t < 14 && ay1 - ay0 > 6 && filaVideo(ay1, ax0, ax1) < minF; t++) { ay1--; }
+      for (t = 0; t < 14 && ay1 - ay0 > 6 && filaVideo(ay0, ax0, ax1) < minF; t++) { ay0++; }
+      for (t = 0; t < 14 && ax1 - ax0 > 6 && colVideo(ax1, ay0, ay1) < minF; t++) { ax1--; }
+      for (t = 0; t < 14 && ax1 - ax0 > 6 && colVideo(ax0, ay0, ay1) < minF; t++) { ax0++; }
+      // Barra de botones pegada: sus filas tienen "imagen" también a los lados del video (el video, en cambio, está rodeado de fondo plano)
+      function flancos(yy) {
+        var cl = 0, nl = 0, cr = 0, nr = 0, u;
+        for (u = Math.max(0, ax0 - 4); u < ax0 - 1; u++) { nl++; cl += video[yy * bw + u]; }
+        for (u = ax1 + 2; u <= Math.min(bw - 1, ax1 + 4); u++) { nr++; cr += video[yy * bw + u]; }
+        return (nl >= 2 && nr >= 2) ? Math.min(cl / nl, cr / nr) : 0;   // la barra se extiende a AMBOS lados; un cuadro vecino solo a uno
+      }
+      var topeFlanco = Math.floor((ay1 - ay0 + 1) * 0.25);
+      for (t = 0; t < topeFlanco && flancos(ay1) >= 0.3; t++) { ay1--; }
+      for (t = 0; t < topeFlanco && flancos(ay0) >= 0.3; t++) { ay0++; }
+      // Crece hacia afuera mientras el borde siga teniendo imagen (el video oscuro del borde se parece al fondo)
+      function fracVideo(ca, cb, fijo, horizontal) {
+        var cnt = 0, tot = 0, u;
+        for (u = ca; u <= cb; u++) { tot++; if (video[horizontal ? fijo * bw + u : u * bw + fijo]) { cnt++; } }
+        return tot ? cnt / tot : 0;
+      }
+      var paso;
+      for (paso = 0; paso < 10; paso++) {
+        var creció = false;
+        if (ax1 + 1 < bw && fracVideo(ay0, ay1, ax1 + 1, false) >= 0.2) { ax1++; creció = true; }
+        if (ax0 - 1 >= 0 && fracVideo(ay0, ay1, ax0 - 1, false) >= 0.2) { ax0--; creció = true; }
+        if (paso < 3 && ay1 + 1 < bh && flancos(ay1 + 1) < 0.3 && fracVideo(ax0, ax1, ay1 + 1, true) >= 0.85) { ay1++; creció = true; }
+        if (paso < 3 && ay0 - 1 >= 0 && flancos(ay0 - 1) < 0.3 && fracVideo(ax0, ax1, ay0 - 1, true) >= 0.85) { ay0--; creció = true; }
+        if (!creció) { break; }
+      }
+      var mx = 0, my = 0;   // enfoque ajustado al video, sin márgenes (como la captura)
+      var px0 = Math.max(0, ax0 - mx), py0 = Math.max(0, ay0 - my);
+      var px1 = Math.min(bw, ax1 + 1 + mx), py1 = Math.min(bh, ay1 + 1 + my);
+      var ex = vw / bw, ey = vh / bh;
+      return {
+        x: px0 * ex, y: py0 * ey, w: (px1 - px0) * ex, h: (py1 - py0) * ey,
+        l: { x: ax0 * ex, y: ay0 * ey, w: (ax1 - ax0 + 1) * ex, h: (ay1 - ay0 + 1) * ey, vw: vw, vh: vh }   // el cuadro sin márgenes (lo usa la captura)
+      };
+    }
+
+    function dibujarAjuste() {
+      var caja = document.getElementById('vistaCaja');
+      if (!ajusteAuto || caja.className.indexOf('ajuste') === -1) { return; }
+      var video = document.getElementById('videoPrevia'), cv = document.getElementById('canvasTile');
+      if (!video.videoWidth || video.readyState < 2) { return; }
+      var cw = cv.clientWidth, ch = cv.clientHeight;
+      if (!cw || !ch) { return; }
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); }
+      var full = { x: 0, y: 0, w: video.videoWidth, h: video.videoHeight };
+      var meta = rectObjetivo || rectDeMem(video) || full;
+      if (!rectTile) { rectTile = { x: meta.x, y: meta.y, w: meta.w, h: meta.h }; }
+      ['x', 'y', 'w', 'h'].forEach(function (k) { rectTile[k] += (meta[k] - rectTile[k]) * 0.2; });
+      var ctx = cv.getContext('2d');
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+      var esc = Math.min(cv.width / rectTile.w, cv.height / rectTile.h);
+      var dw = rectTile.w * esc, dh = rectTile.h * esc;
+      ctx.drawImage(video, rectTile.x, rectTile.y, rectTile.w, rectTile.h, (cv.width - dw) / 2, (cv.height - dh) / 2, dw, dh);
+    }
+
+    var ultimaDeteccion = null, sinCuadro = 0;
+    function actualizarDeteccion() {
+      var caja = document.getElementById('vistaCaja');
+      if (!ajusteAuto || caja.className.indexOf('ajuste') === -1) { return; }
+      var video = document.getElementById('videoPrevia');
+      var r = detectarCuadroCamara(video);
+      if (!r) {
+        sinCuadro++;
+        // El enfoque NO depende del sonido ni de nadie hablando: se queda en el último cuadro visto.
+        // Solo vuelve a pantalla completa cuando tú pulsas el botón.
+        return;
+      }
+      sinCuadro = 0;
+      // Solo se mueve si cambió de verdad (evita temblor)
+      var cambio = !ultimaDeteccion || Math.abs(r.x - ultimaDeteccion.x) > video.videoWidth * 0.03 || Math.abs(r.y - ultimaDeteccion.y) > video.videoHeight * 0.03 ||
+        Math.abs(r.w - ultimaDeteccion.w) > video.videoWidth * 0.03 || Math.abs(r.h - ultimaDeteccion.h) > video.videoHeight * 0.03;
+      if (cambio) { ultimaDeteccion = r; rectObjetivo = r; guardarMemCuadro(r, video.videoWidth, video.videoHeight); enviarAjusteAlGrabador(); }
+    }
+    window.__detectarCuadroCamara = detectarCuadroCamara;
+    // Enfoque inmediato: al activar el modo o al llegar el video busca el cuadro cada 0,25 s hasta hallarlo
+    // y luego lo revisa cada 0,7 s. Así ya está enfocado cuando miras el visualizador.
+    var ultimaLectura = 0;
+    function ciclarDeteccion() {
+      var ahora = Date.now();
+      if (ahora - ultimaLectura < (rectObjetivo ? 700 : 250)) { return; }
+      ultimaLectura = ahora;
+      actualizarDeteccion();
+    }
+    setInterval(ciclarDeteccion, 120);
+    setInterval(dibujarAjuste, 66);
+    pintarBotonAjuste();
+
+    // Funciones puente accesibles desde la ventana emergente para respaldar en Google Drive
+    window.guardarVideoEnDrive = function (base64Data, nombreArchivo, mimeType, callback) {
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (res && res.exito) {
+            mostrarEstado('☁️ Video respaldado en Drive: ' + (res.nombre || nombreArchivo), 'ok');
+          }
+          if (callback) callback(null, res);
+        })
+        .withFailureHandler(function (err) {
+          mostrarEstado('⚠️ Error guardando en Drive: ' + (err && err.message ? err.message : err), 'error');
+          if (callback) callback(err);
+        })
+        .guardarVideoEnDrive(base64Data, nombreArchivo, mimeType);
+    };
+
+    window.iniciarSubidaResumibleDrive = function (nombreArchivo, mimeType, callback) {
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (callback) callback(null, res);
+        })
+        .withFailureHandler(function (err) {
+          if (callback) callback(err);
+        })
+        .iniciarSubidaResumible(nombreArchivo, mimeType);
+    };
+
+    // Funciones del Panel de Comentarios
+    function alternarPanelComentarios() {
+      var p = document.getElementById('panelComentarios');
+      var oculto = p.classList.toggle('oculto');
+      document.getElementById('btnMostrarPanel').classList.toggle('visible', oculto);
+    }
+
+    function copiarComentario(idTextarea, btn) {
+      var area = document.getElementById(idTextarea);
+      if (!area) return;
+      var texto = area.value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(function() {
+          notificarCopiado(btn);
+        });
+      } else {
+        area.select();
+        document.execCommand('copy');
+        notificarCopiado(btn);
+      }
+    }
+
+    function notificarCopiado(btn) {
+      if (!btn) return;
+      var orig = btn.textContent;
+      btn.textContent = '✓ Copiado';
+      btn.classList.add('copiado');
+      setTimeout(function() {
+        btn.textContent = orig;
+        btn.classList.remove('copiado');
+      }, 1600);
+    }
+
+    var PLANTILLA_COMENTARIO_1 = 'PRIMERA VISITA - AUTOVISITA - REMOSOFT\n#  manos de pintura + 1 mano de pintura techo + Boquilla + Bombillos + Aseo + Llave Maestra + Kit Covid.';
+    var PLANTILLA_COMENTARIO_2 = 'PRIMERA VISITA - AUTOVISITA - REMOSOFT\nSala:\nCocina:\nHabitación 1:\nHabitación 2:\nHabitación 3:\nBaño 1:\nBaño 2:';
+    var PLANTILLA_COMENTARIO_3 = 'PRIMERA VISITA - AUTOVISITA - REMOSOFT\nVALIDACION DE MEDIDORES\nAgua: SI\nGas: SI\nEnergia: SI\n\nVALIDACION DE SERVICIO\nAgua: SI\nGas: SI\nEnergia: SI\n\nValor Negociado($)\n\nEl inmueble se encuentra habitado, se logran validar todos los espacios del inmueble y servicios públicos. Apartamento/Casa que consta de 3 habitaciones, estudio, 2 baños, sala comedor, cocina y zona de lavado.';
+
+    function limpiarComentarios() {
+      var libre = document.getElementById('txtLibre');
+      var c1 = document.getElementById('txtComentario1');
+      var c2 = document.getElementById('txtComentario2');
+      var c3 = document.getElementById('txtComentario3');
+
+      if (libre) libre.value = '';
+      if (c1) c1.value = PLANTILLA_COMENTARIO_1;
+      if (c2) c2.value = PLANTILLA_COMENTARIO_2;
+      if (c3) c3.value = PLANTILLA_COMENTARIO_3;
+
+      localStorage.removeItem('habi_rec_txtLibre');
+      localStorage.removeItem('habi_rec_txtComentario1');
+      localStorage.removeItem('habi_rec_txtComentario2');
+      localStorage.removeItem('habi_rec_txtComentario3');
+
+      var btn = document.getElementById('btnLimpiarComentarios');
+      if (btn) {
+        var orig = btn.textContent;
+        btn.textContent = '✓ ¡Listos!';
+        btn.classList.add('listo');
+        setTimeout(function() {
+          btn.textContent = orig;
+          btn.classList.remove('listo');
+        }, 1600);
+      }
+    }
+
+    // Auto-guardado en localStorage para que no se pierda lo escrito al recargar
+    (function inicializarAutoGuardado() {
+      var ids = ['txtLibre', 'txtComentario1', 'txtComentario2', 'txtComentario3'];
+      ids.forEach(function(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var valorGuardado = localStorage.getItem('habi_rec_' + id);
+        if (valorGuardado !== null) {
+          el.value = valorGuardado;
+        }
+        el.addEventListener('input', function() {
+          localStorage.setItem('habi_rec_' + id, this.value);
+        });
+      });
+    })();
+
+  </script>
+
+  <script>
+    /* Tema claro/oscuro: WORK SPACE abre esta página con ?tema=claro */
+    (function () {
+      function aplicar(t) {
+        if (t === 'claro') { document.documentElement.setAttribute('data-tema', 'claro'); }
+        else { document.documentElement.removeAttribute('data-tema'); }
+      }
+      try {
+        google.script.url.getLocation(function (loc) {
+          var p = loc && loc.parameter ? loc.parameter.tema : '';
+          aplicar(p === 'claro' ? 'claro' : 'oscuro');
+          if (loc && loc.parameter && loc.parameter.visor === '1') {
+            window.MODO_VISOR = true;
+            document.documentElement.setAttribute('data-visor', '1');
+          }
+        });
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
