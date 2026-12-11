@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HABI RECORDER</title>
+    <!-- Logo SVG con tamaño maximizado para la pestaña -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%237c00ff'/%3E%3Cg transform='translate(0, -10) scale(1.240)' transform-origin='center'%3E%3Cpath d='M256 100 C270 100 282 108 385 208 C415 237 420 252 420 290 L420 370 C420 405 395 420 360 420 L152 420 C117 420 92 405 92 370 L92 290 C92 252 97 237 127 208 C230 108 242 100 256 100 Z' fill='%23ffffff'/%3E%3Ccircle cx='388' cy='145' r='22' fill='%23ff5232'/%3E%3Ctext x='256' y='355' font-family='Arial, Helvetica, sans-serif' font-weight='900' font-size='115' fill='%237c00ff' text-anchor='middle' letter-spacing='-4'%3Ehabi%3C/text%3E%3C/g%3E%3C/svg%3E">
+
+    <style>
+/* === FONDO Y ANIMACIÓN EFECTO AGUA EN TONOS GRISES === */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: radial-gradient(circle at 50% 50%, #374151 0%, #1f2937 50%, #111827 85%, #030712 100%);
+    background-size: 400% 400%;
+    animation: efectoAgua 8s ease-in-out infinite alternate;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    box-sizing: border-box;
+    position: relative;
+    overflow-x: hidden;
+}
+        body.pip-window {
+            background: radial-gradient(circle at 50% 50%, #374151 0%, #1f2937 50%, #111827 85%, #030712 100%);
+            background-size: 400% 400%;
+            animation: efectoAgua 12s ease-in-out infinite alternate;
+        }
+
+        @keyframes efectoAgua {
+            0% { background-position: 0% 30%; }
+            50% { background-position: 100% 70%; }
+            100% { background-position: 30% 100%; }
+        }
+
+        /* === ELEMENTO SEGUIDOR DE CURSOR (CIRCLE GLASS) === */
+        .large.centered.row {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .circle {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1.5px solid rgba(255, 255, 255, 0.45);
+            border-radius: 50%;
+            box-shadow: 0 8px 32px rgba(140, 43, 226, 0.4);
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            will-change: transform;
+        }
+
+        .small.centered.row {
+            margin-bottom: 12px;
+        }
+
+        .coords {
+            display: inline-block;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.9);
+            letter-spacing: 0.5px;
+            font-family: monospace;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 3px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        /* === CONTENEDOR PRINCIPAL GLASSMORPHISM === */
+        .container {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            max-width: 320px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        h3 { 
+            margin-top: 0; 
+            color: #ffffff; 
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 6px 16px;
+            border: 2px solid rgba(157, 78, 221, 0.5);
+            background: rgba(157, 78, 221, 0.15);
+            border-radius: 12px;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 0 12px rgba(157, 78, 221, 0.3);
+        }
+
+        .habi-text {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dot-red {
+            position: absolute;
+            top: 2px;
+            right: 1px;
+            width: 5px;
+            height: 5px;
+            background-color: #ff3b30;
+            border-radius: 50%;
+            box-shadow: 0 0 6px #ff3b30;
+        }
+
+        /* Lente de cámara redondo integrando la letra O */
+        .camera-lens-o {
+            width: 0.85em;
+            height: 0.85em;
+            display: inline-block;
+            vertical-align: middle;
+            margin: 0 -5px;
+        }
+
+        /* === BOTONES GLASSMORPHISM === */
+        .permisos-btn, .pip-btn, .btn-general, .btn-completo, .btn-stop-completo, .stop-btn, .btn-zona, .item-descarga {
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+
+        .permisos-btn {
+            background: rgba(40, 167, 69, 0.4);
+            color: #ffffff;
+            border: 1px solid rgba(40, 167, 69, 0.6);
+            padding: 12px;
+            width: 100%;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+        .permisos-btn:hover { background: rgba(40, 167, 69, 0.6); }
+        .permisos-btn.listo {
+            background: rgba(25, 135, 84, 0.5);
+            border-color: rgba(25, 135, 84, 0.8);
+        }
+
+        .pip-window .permisos-btn { display: none !important; }
+
+        .pip-btn {
+            background: rgba(99, 0, 204, 0.45);
+            color: #ffffff;
+            border: 1px solid rgba(99, 0, 204, 0.6);
+            padding: 10px;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+        .pip-btn:hover { background: rgba(99, 0, 204, 0.75); }
+
+        .seccion-general, .seccion-completo {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 12px;
+        }
+        .seccion-completo { display: flex; gap: 8px; }
+
+        .btn-general, .btn-completo {
+            background: rgba(99, 0, 204, 0.45);
+            color: #ffffff;
+            border: 1px solid rgba(140, 43, 226, 0.6);
+            padding: 10px;
+            width: 100%;
+            font-size: 0.9rem;
+        }
+        .btn-completo { flex: 1; }
+        .btn-general:hover, .btn-completo:hover { background: rgba(99, 0, 204, 0.7); }
+
+        .btn-general.grabando {
+            background: rgba(217, 83, 79, 0.7);
+            border-color: rgba(217, 83, 79, 0.9);
+            animation: desvanecerRojo 1.5s infinite alternate ease-in-out;
+        }
+        @keyframes desvanecerRojo {
+            0% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+
+        .btn-stop-completo, .stop-btn {
+            background: rgba(220, 53, 69, 0.45);
+            color: white;
+            border: 1px solid rgba(220, 53, 69, 0.6);
+        }
+        .btn-stop-completo { padding: 10px 14px; font-size: 0.9rem; }
+        .stop-btn {
+            padding: 12px;
+            width: 100%;
+            margin-top: 12px;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-stop-completo:hover:not(:disabled), .stop-btn:hover:not(:disabled) {
+            background: rgba(220, 53, 69, 0.7);
+        }
+        .btn-stop-completo:disabled, .stop-btn:disabled {
+            background: rgba(108, 117, 125, 0.2);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.4);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .grid-zonas {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+        
+        .btn-zona {
+            position: relative;
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            overflow: hidden;
+            z-index: 1;
+        }
+        .btn-zona:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.45);
+        }
+        
+        .btn-texto {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .btn-zona.grabando {
+            background: rgba(99, 0, 204, 0.7) !important;
+            border-color: rgba(255, 255, 255, 0.6) !important;
+            color: white !important;
+            animation: desvanecerMorado 1.5s infinite alternate ease-in-out;
+        }
+
+        @keyframes desvanecerMorado {
+            0% { opacity: 1; background: rgba(99, 0, 204, 0.8) !important; }
+            100% { opacity: 0.55; background: rgba(140, 43, 226, 0.8) !important; }
+        }
+
+        .btn-zona.procesando {
+            background: rgba(255, 255, 255, 0.2) !important;
+            color: #6300CC !important;
+            animation: none !important;
+        }
+
+        .btn-zona .barra-progreso {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 0%;
+            background-color: rgba(99, 0, 204, 0.85) !important;
+            z-index: 2;
+            transition: width 0.1s linear;
+        }
+
+        .btn-zona.procesando .btn-texto { color: #6300CC; }
+
+        .info-nota {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.75);
+            margin-top: 12px;
+        }
+
+        .seccion-historial {
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: left;
+        }
+        .historial-titulo {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+        .lista-descargas {
+            max-height: 220px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .item-descarga {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            padding: 5px 8px;
+            font-size: 0.75rem;
+        }
+        .btn-redescargar {
+            background: rgba(0, 123, 255, 0.5);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 3px 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        .btn-redescargar:hover { background: rgba(0, 123, 255, 0.8); }
+        .acciones-item { display: flex; gap: 4px; align-items: center; }
+        .btn-borrar {
+            background: rgba(220, 53, 69, 0.45);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 3px 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+        .btn-borrar:hover { background: rgba(220, 53, 69, 0.8); }
+        /* === BOTÓN CAPTURA DE PANTALLA === */
+        .btn-captura {
+            background: rgba(14, 165, 233, 0.45);
+            color: #ffffff;
+            border: 1px solid rgba(14, 165, 233, 0.7);
+            padding: 10px;
+            width: 100%;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+        .btn-captura { display: grid; }
+        .btn-captura > span { grid-area: 1 / 1; }
+        .btn-captura .bc-ok { opacity: 0; }
+        /* Aviso "Capturada" 100% con CSS: al terminar la animación el botón vuelve solo a "Capturar pantalla",
+           aunque la ventana esté en segundo plano (donde los temporizadores de JavaScript se retrasan). */
+        .btn-captura.flash .bc-n  { animation: bcNormal 0.9s linear; }
+        .btn-captura.flash .bc-ok { animation: bcListo 0.9s linear; }
+        @keyframes bcNormal { 0%, 99% { opacity: 0; } 100% { opacity: 1; } }
+        @keyframes bcListo  { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }
+        .btn-captura:hover { background: rgba(14, 165, 233, 0.75); transform: scale(1.01); }
+        .btn-captura:disabled {
+            background: rgba(108, 117, 125, 0.2);
+            border-color: rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.4);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }    </style>
+</head>
+<body>
+
+<!-- Elemento Círculo Interactivo Glass -->
+<div class="large centered row">
+  <div class="col">
+    <div class="circle" id="animatableCircle"></div>
+  </div>
+</div>
+
+<div class="container" id="contenidoGrabador">
+    <div class="small centered row">
+    </div>
+
+    <h3>
+        <span class="habi-text">HAB<span style="position: relative;">I<span class="dot-red"></span></span></span> 
+        REC<svg class="camera-lens-o" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <!-- Anillos exteriores del cuerpo del lente -->
+            <circle cx="50" cy="50" r="48" fill="#1e1e24" stroke="#9d4edd" stroke-width="3"/>
+            <circle cx="50" cy="50" r="41" fill="#111115" stroke="#444450" stroke-width="2"/>
+            <circle cx="50" cy="50" r="34" fill="#09090d" stroke="#22222b" stroke-width="2"/>
+            
+            <!-- Vidrio del lente con degradado -->
+            <defs>
+                <radialGradient id="lensGlass" cx="40%" cy="40%" r="60%">
+                    <stop offset="0%" stop-color="#00d4ff"/>
+                    <stop offset="40%" stop-color="#092040"/>
+                    <stop offset="85%" stop-color="#050814"/>
+                    <stop offset="100%" stop-color="#7c00ff"/>
+                </radialGradient>
+            </defs>
+            <circle cx="50" cy="50" r="28" fill="url(#lensGlass)"/>
+            
+            <!-- Apertura del diafragma interno -->
+            <circle cx="50" cy="50" r="14" fill="#020307" stroke="#00d4ff" stroke-width="0.8" opacity="0.8"/>
+            <circle cx="50" cy="50" r="7" fill="#000000"/>
+
+            <!-- Reflejos de luz en el lente -->
+            <path d="M 32 28 A 22 22 0 0 1 68 28 A 22 18 0 0 0 32 28 Z" fill="#ffffff" opacity="0.4"/>
+            <circle cx="66" cy="66" r="3" fill="#ffffff" opacity="0.3"/>
+        </svg>RDER
+    </h3>
+    
+    <button class="permisos-btn" id="btnPermisos">🎙️ Activar Permisos y Pantalla</button>
+    <button class="btn-captura" id="btnCaptura" disabled><span class="bc-n">📸 Capturar pantalla</span><span class="bc-ok">✅ ¡Capturada!</span></button>
+    
+    <div class="seccion-completo">
+        <button class="btn-completo" id="btnVideoCompleto">🎥 Iniciar Video Completo</button>
+        <button class="btn-stop-completo" id="btnStopCompleto" disabled>⏹️</button>
+    </div>
+
+    <div class="seccion-general">
+        <button class="btn-general" id="btnRecorridoGeneral">📹 Iniciar Recorrido General</button>
+    </div>
+
+    <div class="grid-zonas" id="contenedorZonas">
+        <button class="btn-zona" data-zona="Sala">
+            <div class="barra-progreso"></div>
+            <div class="btn-texto">🏠 Sala <span>🔴</span></div>
+        </button>
+        <button class="btn-zona" data-zona="Balcon">
+            <div class="barra-progreso"></div>
+            <div class="btn-texto">🌿 Balcón <span>🔴</span></div>
+        </button>
+        <button class="btn-zona" data-zona="Cocina">
+            <div class="barra-progreso"></div>
+            <div class="btn-texto">🍳 Cocina <span>🔴</span></div>
+        </button>
+        <button class="btn-zona" data-zona="Patio">
+            <div class="barra-progreso"></div>
+            <div class="btn-texto">🪴 Patio <span>🔴</span></div>
+        </button>
+        <button class="btn-zona" data-zona="Habitacion 1">
+            <div class="barra-progreso"></div>
+            <div class="btn-texto">🛏️ Habitación 1 <span>🔴</span></div>
+        </button>
+        <button class="btn-zona" data-zona="Habitacion 2">
+            <div class="barra-progreso"></div>
+            <div class="btn-texto">🛏️ Habitación 2 <span>🔴</span></div>
+        </button>
+        <button class="btn-zona" data-zona="Habitacion 3">
+            <div class="barra-progreso"></div>
+            <div class="btn-texto">🛏️ Habitación 3 <span>🔴</span></div>
+        </button>
+        <button class="btn-zona" data-zona="Baño Medio">
+            <div class="barra-progreso"></div>
+            <div class="btn-texto">🚽 Baño Medio <span>🔴</span></div>
+        </button>
+        <button class="btn-zona" data-zona="Baño 1">
+            <div class="barra-progreso"></div>
+            <div class="btn-texto">🚿 Baño 1 <span>🔴</span></div>
+        </button>
+        <button class="btn-zona" data-zona="Baño 2">
+            <div class="barra-progreso"></div>
+            <div class="btn-texto">🚿 Baño 2 <span>🔴</span></div>
+        </button>
+        <button class="btn-zona" data-zona="Baño 3">
+            <div class="barra-progreso"></div>
+            <div class="btn-texto">🚿 Baño 3 <span>🔴</span></div>
+        </button>
+        <button class="btn-zona" data-zona="Terraza">
+            <div class="barra-progreso"></div>
+            <div class="btn-texto">☀️ Terraza <span>🔴</span></div>
+        </button>
+        <button class="btn-zona" data-zona="Parqueadero">
+            <div class="barra-progreso"></div>
+            <div class="btn-texto">🚗 Parqueadero <span>🔴</span></div>
+        </button>
+        <button class="btn-zona" data-zona="Deposito">
+            <div class="barra-progreso"></div>
+            <div class="btn-texto">📦 Depósito <span>🔴</span></div>
+        </button>
+    </div>
+
+    <button class="stop-btn" id="btnParar" disabled>⏹️ Parar y Descargar Última Zona</button>
+    
+    <p class="info-nota">Grabación por zona activa. Descarga automática al cambiar de zona.</p>
+
+    <!-- Historial de grabaciones -->
+    <div class="seccion-historial">
+        <div class="historial-titulo">📁 Últimos videos grabados (se conservan al cerrar o recargar):</div>
+        <div class="lista-descargas" id="listaDescargas"></div>
+    </div>
+</div>
+
+<script>
+    /* === INSTANCIA ÚNICA DEL GRABADOR (evita abrir dos ventanas a la vez) === */
+    const MI_ID_GRABADOR = 'gr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    let canalGrabador = null;
+    try {
+        if (typeof BroadcastChannel !== 'undefined') {
+            canalGrabador = new BroadcastChannel('habi_recorder_unico');
+            canalGrabador.onmessage = (ev) => {
+                const msg = ev.data;
+                if (!msg || msg.id === MI_ID_GRABADOR) return;
+                if (msg.tipo === 'ping_grabador') {
+                    canalGrabador.postMessage({ tipo: 'pong_grabador', id: MI_ID_GRABADOR });
+                    try { window.focus(); } catch (e) {}
+                } else if (msg.tipo === 'pong_grabador') {
+                    try { window.close(); } catch (e) {}
+                    const cont = document.getElementById('contenidoGrabador');
+                    if (cont) {
+                        cont.innerHTML = '<h3 style="margin-bottom:12px;">HABI RECORDER</h3>' +
+                            '<p style="color:#fff;font-size:0.9rem;line-height:1.45;">El grabador ya está abierto en otra ventana. Usa esa ventana para evitar duplicados.</p>' +
+                            '<button type="button" class="permisos-btn" onclick="window.close()">Cerrar esta ventana</button>';
+                    }
+                }
+            };
+            canalGrabador.postMessage({ tipo: 'ping_grabador', id: MI_ID_GRABADOR });
+        }
+    } catch (e) {}
+
+    /* === RECUERDA POSICIÓN Y TAMAÑO DE LA VENTANA (al volver a abrirla queda donde estaba) === */
+    (function () {
+        const CLAVE = 'habi_pos_ventana_grabador';
+        let ultimo = '';
+        try {
+            const g = JSON.parse(localStorage.getItem(CLAVE) || 'null');
+            if (g && window.opener && g.w > 200 && g.h > 200) {
+                window.resizeTo(g.w, g.h);
+                window.moveTo(g.x, g.y);
+            }
+        } catch (e) {}
+        function guardar() {
+            try {
+                if (window.screenX < -5000 || window.outerWidth < 200) return;   // minimizada
+                const v = JSON.stringify({ x: window.screenX, y: window.screenY, w: window.outerWidth, h: window.outerHeight });
+                if (v !== ultimo) { ultimo = v; localStorage.setItem(CLAVE, v); }
+            } catch (e) {}
+        }
+        setInterval(guardar, 1000);
+        window.addEventListener('pagehide', guardar);
+        window.addEventListener('beforeunload', guardar);
+    })();
+
+    /* === SISTEMA DE ALMACENAMIENTO SEGURO Y PREVENCIÓN DE PÉRDIDAS === */
+    window.addEventListener('beforeunload', (e) => {
+        const grabandoZona = mediaRecorder && mediaRecorder.state === 'recording';
+        const grabandoGeneral = mediaRecorderGeneral && mediaRecorderGeneral.state === 'recording';
+        const grabandoCompleto = mediaRecorderCompleto && mediaRecorderCompleto.state === 'recording';
+
+        if (grabandoZona || grabandoGeneral || grabandoCompleto) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+
+    function obtenerDB() {
+        return new Promise((resolve, reject) => {
+            const req = indexedDB.open('HabiRecorderDB', 2);
+            req.onupgradeneeded = () => {
+                const db = req.result;
+                if (!db.objectStoreNames.contains('respaldos')) db.createObjectStore('respaldos');
+                if (!db.objectStoreNames.contains('videos')) db.createObjectStore('videos', { keyPath: 'id' });
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    async function guardarChunkRespaldo(tipo, chunk) {
+        try {
+            const db = await obtenerDB();
+            const tx = db.transaction('respaldos', 'readwrite');
+            const store = tx.objectStore('respaldos');
+            store.put({ tipo: tipo, data: chunk, timestamp: Date.now() }, `${tipo}_${Date.now()}`);
+        } catch(e) {
+            console.error("Error respaldando chunk:", e);
+        }
+    }
+
+    async function limpiarRespaldo(tipo) {
+        try {
+            const db = await obtenerDB();
+            const tx = db.transaction('respaldos', 'readwrite');
+            const store = tx.objectStore('respaldos');
+            const req = store.openCursor();
+            req.onsuccess = (e) => {
+                const cursor = e.target.result;
+                if (cursor) {
+                    if (cursor.value.tipo === tipo) store.delete(cursor.key);
+                    cursor.continue();
+                }
+            };
+        } catch(e) {}
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+        await cargarHistorialGuardado();
+        try {
+            const db = await obtenerDB();
+            const tx = db.transaction('respaldos', 'readonly');
+            const store = tx.objectStore('respaldos');
+            const req = store.getAll();
+
+            req.onsuccess = () => {
+                const items = req.result;
+                if (items && items.length > 0) {
+                    const agrupados = {};
+                    items.forEach(it => {
+                        if (!agrupados[it.tipo]) agrupados[it.tipo] = [];
+                        agrupados[it.tipo].push(it.data);
+                    });
+
+                    for (const tipo in agrupados) {
+                        const blob = new Blob(agrupados[tipo], { type: 'video/webm' });
+                        if (blob.size > 0) {
+                            descargarVideo(blob, `${tipo}_Recuperado`);
+                        }
+                        limpiarRespaldo(tipo);
+                    }
+                    alert("⚠️ Se detectaron grabaciones pendientes de una sesión anterior no cerrada y se recuperaron en la lista.");
+                }
+            };
+        } catch (e) {}
+    });
+
+    /* === LÓGICA DE ANIMACIÓN DEL CÍRCULO === */
+    const $circle = document.getElementById('animatableCircle');
+    const $x = document.getElementById('coordX');
+    const $y = document.getElementById('coordY');
+
+    let targetX = window.innerWidth / 2;
+    let targetY = window.innerHeight / 2;
+    let currentX = targetX;
+    let currentY = targetY;
+
+    window.addEventListener('mousemove', (e) => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+    });
+
+    function animateCircle() {
+        currentX += (targetX - currentX) * 0.1;
+        currentY += (targetY - currentY) * 0.1;
+
+        if ($circle) {$circle.style.transform = `translate3d(${currentX - 30}px, ${currentY - 30}px, 0)`;
+        }
+
+        if ($x &&$y) {
+            $x.textContent = currentX.toFixed(2);$y.textContent = currentY.toFixed(2);
+        }
+
+        requestAnimationFrame(animateCircle);
+    }
+    animateCircle();
+
+    /* === LÓGICA DE GRABACIÓN DE PANTALLA Y VENTANA PIP === */
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let bytesAcumuladosZona = 0;
+    let screenStream = null;
+    let micStream = null;
+    let audioContextGlobal = null;
+    let audioDestinationGlobal = null;
+    let botonActivo = null;
+    let zonaActual = '';
+
+    let mediaRecorderGeneral = null;
+    let chunksGeneral = [];
+    let bytesAcumuladosGeneral = 0;
+    const MAX_BYTES = 49 * 1024 * 1024;
+
+    let mediaRecorderCompleto = null;
+    let chunksCompleto = [];
+
+    const btnPermisos = document.getElementById('btnPermisos');
+    const btnCaptura = document.getElementById('btnCaptura');
+    let timerBtnCaptura = null;
+    let imageCaptureCaptura = null;
+    let trackCaptura = null;
+    let ultimaCapturaBase = '';
+    let seqCapturaMismoSeg = 0;
+    const btnParar = document.getElementById('btnParar');
+    const btnRecorridoGeneral = document.getElementById('btnRecorridoGeneral');
+    const btnVideoCompleto = document.getElementById('btnVideoCompleto');
+    const btnStopCompleto = document.getElementById('btnStopCompleto');
+    const listaDescargas = document.getElementById('listaDescargas');
+
+    function manejarClicGlobal(e) {
+        if (e.target.classList.contains('btn-redescargar')) {
+            const url = e.target.getAttribute('data-url');
+            const nombre = e.target.getAttribute('data-nombre');
+            ejecutarDescarga(url, nombre);
+            return;
+        }
+
+        if (e.target.classList.contains('btn-borrar')) {
+            borrarVideoGuardado(e.target.getAttribute('data-id'), e.target.closest('.item-descarga'));
+            return;
+        }
+
+        const btnZona = e.target.closest('.btn-zona');
+        if (btnZona) {
+            const nombreZona = btnZona.getAttribute('data-zona');
+            iniciarGrabacionZona(nombreZona, btnZona);
+            return;
+        }
+
+        if (e.target.closest('#btnPermisos')) {
+            prepararPermisos();
+            return;
+        }
+
+        if (e.target.closest('#btnParar')) {
+            detenerGrabacionManual();
+            return;
+        }
+
+        if (e.target.closest('#btnRecorridoGeneral')) {
+            toggleRecorridoGeneral();
+            return;
+        }
+
+        if (e.target.closest('#btnVideoCompleto')) {
+            iniciarVideoCompleto();
+            return;
+        }
+
+        if (e.target.closest('#btnStopCompleto')) {
+            detenerVideoCompleto();
+            return;
+        }
+
+        if (e.target.closest('#btnCaptura')) {
+            tomarCaptura();
+            return;
+        }
+    }
+
+    document.addEventListener('click', manejarClicGlobal);
+
+    /* === VISTA PREVIA EN EL VISUALIZADOR (conexión local con la ventana que abrió el grabador) === */
+    let pcVista = null;
+    let sesionVista = '';
+
+    function esperarIce(pc) {
+        return new Promise(function (ok) {
+            if (pc.iceGatheringState === 'complete') { ok(); return; }
+            const t = setTimeout(ok, 2500);
+            pc.addEventListener('icegatheringstatechange', function () {
+                if (pc.iceGatheringState === 'complete') { clearTimeout(t); ok(); }
+            });
+        });
+    }
+
+    function cerrarVistaPrevia(avisar) {
+        if (pcVista) { try { pcVista.close(); } catch (e) {} pcVista = null; }
+        if (avisar && window.opener && !window.opener.closed) {
+            try { window.opener.postMessage({ habi: 'fin' }, '*'); } catch (e) {}
+        }
+    }
+
+    async function enviarVistaPrevia(forzar) {
+        try {
+            if (!window.opener || window.opener.closed) return;
+            if (!screenStream || !screenStream.active) return;
+            const vivo = pcVista && ['new', 'connecting', 'connected'].includes(pcVista.connectionState);
+            if (vivo && !forzar) return;
+            cerrarVistaPrevia(false);
+            const pc = new RTCPeerConnection({ iceServers: [] });
+            pcVista = pc;
+            const vt = screenStream.getVideoTracks()[0];
+            pc.addTrack(vt, new MediaStream([vt]));
+            await pc.setLocalDescription(await pc.createOffer());
+            await esperarIce(pc);
+            let superficie = '';
+            try { superficie = vt.getSettings().displaySurface || ''; } catch (e) {}
+            window.opener.postMessage({ habi: 'oferta', sdp: pc.localDescription.sdp, superficie: superficie }, '*');
+        } catch (e) {
+            console.error('No se pudo enviar la vista previa:', e);
+        }
+    }
+
+    // Mantiene la conexión viva con el visualizador desde que abre el grabador
+    function avisarHolaVisor() {
+        try {
+            if (!window.opener || window.opener.closed) return;
+            window.opener.postMessage({ habi: 'hola' }, '*');
+        } catch (e) {}
+    }
+    avisarHolaVisor();
+    setInterval(avisarHolaVisor, 1500);
+    window.addEventListener('pagehide', () => {
+        try {
+            if (window.opener && !window.opener.closed) {
+                window.opener.postMessage({ habi: 'cerrado' }, '*');
+            }
+        } catch (e) {}
+    });
+
+    window.addEventListener('message', async (ev) => {
+        const d = ev.data;
+        if (!d || !d.habi || ev.source !== window.opener) return;
+        if (d.habi === 'enfocar') {
+            try { window.focus(); } catch (e) {}
+        } else if (d.habi === 'solicitar') {
+            const nueva = d.sesion !== sesionVista;
+            sesionVista = d.sesion;
+            enviarVistaPrevia(nueva);
+        } else if (d.habi === 'ajuste') {
+            ajusteCuadro = !!d.activo;
+            cuadroVisor = (d.activo && d.cuadro && d.cuadro.fw > 0.02 && d.cuadro.fh > 0.02) ? d.cuadro : null;
+        } else if (d.habi === 'respuesta' && pcVista && pcVista.signalingState === 'have-local-offer') {
+            try { await pcVista.setRemoteDescription({ type: 'answer', sdp: d.sdp }); } catch (e) { console.error(e); }
+        }
+    });
+
+    async function prepararPermisos() {
+        try {
+            if (!micStream || !micStream.active) {
+                micStream = await navigator.mediaDevices.getUserMedia({ 
+                    audio: { 
+                        echoCancellation: true, 
+                        noiseSuppression: true 
+                    } 
+                });
+            }
+
+            let pantallaNueva = false;
+            if (!screenStream || !screenStream.active) {
+                pantallaNueva = true;
+                screenStream = await navigator.mediaDevices.getDisplayMedia({ 
+                    video: true, 
+                    audio: {
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                        autoGainControl: false
+                    } 
+                });
+
+                const audioTracksSistema = screenStream.getAudioTracks();
+                if (audioTracksSistema.length === 0) {
+                    alert("⚠️ ¡Atención! No seleccionaste compartir el audio del sistema. Al compartir la pantalla, asegúrate de marcar 'Compartir audio del sistema' y seleccionar 'Toda la pantalla'.");
+                }
+
+                screenStream.getVideoTracks()[0].onended = () => {
+                    cerrarVistaPrevia(true);
+                    detenerGrabacionManual();
+                    detenerRecorridoGeneralCompleto();
+                    detenerVideoCompleto();
+                    resetearBotonPermisos();
+                };
+            }
+
+            if (audioContextGlobal) {
+                try { await audioContextGlobal.close(); } catch(e) {}
+            }
+
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            audioContextGlobal = new AudioCtx();
+            audioDestinationGlobal = audioContextGlobal.createMediaStreamDestination();
+
+            if (screenStream.getAudioTracks().length > 0) {
+                const sourceScreen = audioContextGlobal.createMediaStreamSource(screenStream);
+                const screenGain = audioContextGlobal.createGain();
+                screenGain.gain.value = 1.0;
+                sourceScreen.connect(screenGain);
+                screenGain.connect(audioDestinationGlobal);
+            }
+
+            if (micStream.getAudioTracks().length > 0) {
+                const sourceMic = audioContextGlobal.createMediaStreamSource(micStream);
+                const micGain = audioContextGlobal.createGain();
+                micGain.gain.value = 1.0;
+                sourceMic.connect(micGain);
+                micGain.connect(audioDestinationGlobal);
+            }
+
+            if (audioContextGlobal.state === 'suspended') {
+                await audioContextGlobal.resume();
+            }
+
+            btnPermisos.innerText = "✅ Permisos Conectados";
+            btnPermisos.classList.add('listo');
+            if (btnCaptura) btnCaptura.disabled = false;
+            enviarVistaPrevia(pantallaNueva);
+            return true;
+        } catch (err) {
+            console.error("Error al obtener permisos:", err);
+            alert("Error al obtener permisos de pantalla/micrófono. Asegúrate de permitir el acceso.");
+            resetearBotonPermisos();
+            return false;
+        }
+    }
+
+    function avisoCapturada() {
+        if (!btnCaptura) return;
+        btnCaptura.classList.remove('flash');
+        void btnCaptura.offsetWidth;   // reinicia la animación si se captura varias veces seguidas
+        btnCaptura.classList.add('flash');
+        clearTimeout(timerBtnCaptura);
+        timerBtnCaptura = setTimeout(quitarAvisoCapturada, 1000);
+    }
+    function quitarAvisoCapturada() {
+        clearTimeout(timerBtnCaptura);
+        timerBtnCaptura = null;
+        if (btnCaptura) btnCaptura.classList.remove('flash');
+    }
+    if (btnCaptura) btnCaptura.addEventListener('animationend', () => { if (timerBtnCaptura === null) quitarAvisoCapturada(); });
+
+    function resetearBotonPermisos() {
+        btnPermisos.innerText = "🎙️ Activar Permisos y Pantalla";
+        btnPermisos.classList.remove('listo');
+        if (btnCaptura) {
+            quitarAvisoCapturada();
+            btnCaptura.disabled = true;
+        }
+        imageCaptureCaptura = null;
+        trackCaptura = null;
+        screenStream = null;
+        micStream = null;
+        if (audioContextGlobal) {
+            try { audioContextGlobal.close(); } catch(e) {}
+            audioContextGlobal = null;
+        }
+    }
+
+    async function iniciarGrabacionZona(nombreZona, botonPresionado) {
+        if (botonPresionado.classList.contains('procesando')) return;
+        if (botonActivo === botonPresionado && mediaRecorder && mediaRecorder.state === 'recording') return;
+
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+            await detenerYProcesarGrabacionAnterior();
+        }
+
+        if (!micStream || !micStream.active || !screenStream || !screenStream.active || !audioContextGlobal) {
+            const listo = await prepararPermisos();
+            if (!listo) return;
+        }
+
+        try {
+            zonaActual = nombreZona;
+            recordedChunks = [];
+            bytesAcumuladosZona = 0;
+            limpiarRespaldo('Zona_' + zonaActual);
+
+            const audioMezcladoTrack = audioDestinationGlobal.stream.getAudioTracks()[0];
+            const videoTrack = screenStream.getVideoTracks()[0];
+
+            const streamFinal = new MediaStream();
+            streamFinal.addTrack(videoTrack);
+            if (audioMezcladoTrack) {
+                streamFinal.addTrack(audioMezcladoTrack);
+            }
+
+            let mimeType = 'video/webm;codecs=vp8,opus';
+            if (!MediaRecorder.isTypeSupported(mimeType)) {
+                mimeType = 'video/webm';
+            }
+
+            const opcionesGrabacion = {
+                mimeType: mimeType,
+                videoBitsPerSecond: 2500000,
+                audioBitsPerSecond: 128000
+            };
+
+            mediaRecorder = new MediaRecorder(streamFinal, opcionesGrabacion);
+
+            mediaRecorder.ondataavailable = (e) => {
+                if (e.data && e.data.size > 0) {
+                    recordedChunks.push(e.data);
+                    bytesAcumuladosZona += e.data.size;
+                    guardarChunkRespaldo('Zona_' + zonaActual, e.data);
+
+                    // Si la zona activa es Cocina y supera el límite de 49MB, se corta y descarga
+                    if (zonaActual === 'Cocina' && bytesAcumuladosZona >= MAX_BYTES) {
+                        detenerGrabacionManual();
+                    }
+                }
+            };
+
+            mediaRecorder.start(200);
+            
+            botonActivo = botonPresionado;
+            botonActivo.classList.remove('procesando');
+            botonActivo.classList.add('grabando');
+            actualizarIconoBoton(botonActivo, '⏳');
+
+            btnParar.disabled = false;
+
+        } catch (err) {
+            console.error("Error al iniciar grabación:", err);
+        }
+    }
+
+    function detenerYProcesarGrabacionAnterior() {
+        return new Promise((resolve) => {
+            if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+                resolve();
+                return;
+            }
+
+            const rec = mediaRecorder;
+            const chunks = recordedChunks;
+            const zonaGuardar = zonaActual;
+            const btn = botonActivo;
+
+            mediaRecorder = null;
+            recordedChunks = [];
+            bytesAcumuladosZona = 0;
+            botonActivo = null;
+
+            if (btn) {
+                btn.classList.remove('grabando');
+                btn.classList.add('procesando');
+                actualizarIconoBoton(btn, '⚙️️');
+            }
+
+            rec.onstop = () => {
+                const blobOriginal = new Blob(chunks, { type: 'video/webm' });
+                
+                if (blobOriginal.size > 0) {
+                    const barra = btn ? btn.querySelector('.barra-progreso') : null;
+                    if (barra) barra.style.width = '100%';
+                    
+                    descargarVideo(blobOriginal, zonaGuardar);
+                    limpiarRespaldo('Zona_' + zonaGuardar);
+                }
+
+                if (btn) {
+                    setTimeout(() => {
+                        btn.classList.remove('procesando');
+                        const barra = btn.querySelector('.barra-progreso');
+                        if (barra) barra.style.width = '0%';
+                        actualizarIconoBoton(btn, '🔴');
+                    }, 400);
+                }
+                resolve();
+            };
+
+            rec.stop();
+        });
+    }
+
+    async function detenerGrabacionManual() {
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+            await detenerYProcesarGrabacionAnterior();
+            btnParar.disabled = true;
+        }
+    }
+
+    async function toggleRecorridoGeneral() {
+        if (mediaRecorderGeneral && mediaRecorderGeneral.state === 'recording') {
+            detenerRecorridoGeneralCompleto();
+        } else {
+            if (!micStream || !micStream.active || !screenStream || !screenStream.active || !audioContextGlobal) {
+                const listo = await prepararPermisos();
+                if (!listo) return;
+            }
+
+            try {
+                chunksGeneral = [];
+                bytesAcumuladosGeneral = 0;
+                limpiarRespaldo('Recorrido_General');
+
+                const audioMezcladoTrack = audioDestinationGlobal.stream.getAudioTracks()[0];
+                const videoTrack = screenStream.getVideoTracks()[0];
+
+                const streamFinal = new MediaStream();
+                streamFinal.addTrack(videoTrack);
+                if (audioMezcladoTrack) {
+                    streamFinal.addTrack(audioMezcladoTrack);
+                }
+
+                let mimeType = 'video/webm;codecs=vp8,opus';
+                if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/webm';
+
+                mediaRecorderGeneral = new MediaRecorder(streamFinal, {
+                    mimeType: mimeType,
+                    videoBitsPerSecond: 2500000,
+                    audioBitsPerSecond: 128000
+                });
+
+                mediaRecorderGeneral.ondataavailable = (e) => {
+                    if (e.data && e.data.size > 0) {
+                        chunksGeneral.push(e.data);
+                        bytesAcumuladosGeneral += e.data.size;
+                        guardarChunkRespaldo('Recorrido_General', e.data);
+
+                        if (bytesAcumuladosGeneral >= MAX_BYTES) {
+                            detenerRecorridoGeneralCompleto();
+                        }
+                    }
+                };
+
+                mediaRecorderGeneral.start(200);
+
+                btnRecorridoGeneral.innerText = "⏹️ Detener Recorrido General";
+                btnRecorridoGeneral.classList.add('grabando');
+
+            } catch (err) {
+                console.error("Error al iniciar Recorrido General:", err);
+            }
+        }
+    }
+
+    function detenerRecorridoGeneralCompleto() {
+        if (!mediaRecorderGeneral) return;
+
+        const rec = mediaRecorderGeneral;
+        const chunks = chunksGeneral;
+        mediaRecorderGeneral = null;
+
+        rec.onstop = () => {
+            const blobGeneral = new Blob(chunks, { type: 'video/webm' });
+            if (blobGeneral.size > 0) {
+                descargarVideo(blobGeneral, 'Recorrido_General');
+                limpiarRespaldo('Recorrido_General');
+            }
+        };
+
+        if (rec.state !== 'inactive') {
+            rec.stop();
+        }
+
+        btnRecorridoGeneral.innerText = "📹 Iniciar Recorrido General";
+        btnRecorridoGeneral.classList.remove('grabando');
+    }
+
+    async function iniciarVideoCompleto() {
+        if (mediaRecorderCompleto && mediaRecorderCompleto.state === 'recording') return;
+
+        if (!micStream || !micStream.active || !screenStream || !screenStream.active || !audioContextGlobal) {
+            const listo = await prepararPermisos();
+            if (!listo) return;
+        }
+
+        try {
+            chunksCompleto = [];
+            limpiarRespaldo('Video_Completo');
+
+            const audioMezcladoTrack = audioDestinationGlobal.stream.getAudioTracks()[0];
+            const videoTrack = screenStream.getVideoTracks()[0];
+
+            const streamFinal = new MediaStream();
+            streamFinal.addTrack(videoTrack);
+            if (audioMezcladoTrack) {
+                streamFinal.addTrack(audioMezcladoTrack);
+            }
+
+            let mimeType = 'video/webm;codecs=vp8,opus';
+            if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/webm';
+
+            mediaRecorderCompleto = new MediaRecorder(streamFinal, {
+                mimeType: mimeType,
+                videoBitsPerSecond: 2500000,
+                audioBitsPerSecond: 128000
+            });
+
+            mediaRecorderCompleto.ondataavailable = (e) => {
+                if (e.data && e.data.size > 0) {
+                    chunksCompleto.push(e.data);
+                    guardarChunkRespaldo('Video_Completo', e.data);
+                }
+            };
+
+            mediaRecorderCompleto.start(1000);
+
+            btnVideoCompleto.innerText = "🔴 Grabando Video Completo";
+            btnVideoCompleto.classList.add('grabando');
+            btnStopCompleto.disabled = false;
+
+        } catch (err) {
+            console.error("Error al iniciar Video Completo:", err);
+        }
+    }
+
+    function detenerVideoCompleto() {
+        if (!mediaRecorderCompleto) return;
+
+        const rec = mediaRecorderCompleto;
+        const chunks = chunksCompleto;
+        mediaRecorderCompleto = null;
+
+        rec.onstop = () => {
+            const blobCompleto = new Blob(chunks, { type: 'video/webm' });
+            if (blobCompleto.size > 0) {
+                descargarVideo(blobCompleto, 'Video_Completo');
+                limpiarRespaldo('Video_Completo');
+            }
+        };
+
+        if (rec.state !== 'inactive') {
+            rec.stop();
+        }
+
+        btnVideoCompleto.innerText = "🎥 Iniciar Video Completo";
+        btnVideoCompleto.classList.remove('grabando');
+        btnStopCompleto.disabled = true;
+    }
+
+    function actualizarIconoBoton(boton, icono) {
+        if (!boton) return;
+        const span = boton.querySelector('span');
+        if (span) {
+            span.textContent = icono;
+        }
+    }
+    /* === CAPTURA AUTOMÁTICA: DETECTA EL VIDEO Y DESCARGA LIMPIO === */
+
+    /**
+     * Detecta el rectángulo del video en Google Meet escaneando desde los BORDES
+     * hacia adentro. Usa densidad de píxeles brillantes por columna/fila para
+     * ignorar fondos casi-negros y evitar controles de Meet en la parte inferior.
+     */
+    function detectarVideoRect(canvas) {
+        const w = canvas.width, h = canvas.height;
+        const ctx = canvas.getContext('2d');
+        const STEP = 3;    // muestreo cada 3px (velocidad/precisión)
+        const BG   = 18;   // luma ≤ 18 = fondo negro de Meet
+        const DENS = 0.09; // ≥9% píxeles brillantes en la columna = hay contenido de video
+
+        const data = ctx.getImageData(0, 0, w, h).data;
+
+        function luma(x, y) {
+            const i = (y * w + x) * 4;
+            return 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
+        }
+
+        // Densidad de brillo en una columna, solo entre y0 e y1
+        // Restringe a zona central del alto: evita barra superior Meet + controles/miniatura inferiores
+        function colDens(x, y0, y1) {
+            let n = 0, t = 0;
+            for (let y = y0; y < y1; y += STEP) {
+                if (luma(x, y) > BG) n++;
+                t++;
+            }
+            return t > 0 ? n / t : 0;
+        }
+
+        // Densidad de brillo en una fila, entre x0 y x1
+        function rowDens(y, x0, x1) {
+            let n = 0, t = 0;
+            for (let x = x0; x < x1; x += STEP) {
+                if (luma(x, y) > BG) n++;
+                t++;
+            }
+            return t > 0 ? n / t : 0;
+        }
+
+        // Zona segura de escaneo: 8%–62% del alto
+        // Excluye: barra superior Meet (hora/código) + controles + miniatura inferior
+        const y0 = Math.floor(h * 0.08);
+        const y1 = Math.floor(h * 0.62);
+
+        // --- Borde izquierdo: desde 2% hacia el centro ---
+        let left = Math.floor(w * 0.02);
+        for (let x = Math.floor(w * 0.02); x < Math.floor(w * 0.5); x += STEP) {
+            if (colDens(x, y0, y1) > DENS) { left = x; break; }
+        }
+
+        // --- Borde derecho: desde 98% hacia el centro ---
+        let right = Math.floor(w * 0.98);
+        for (let x = Math.floor(w * 0.98); x > Math.floor(w * 0.5); x -= STEP) {
+            if (colDens(x, y0, y1) > DENS) { right = x; break; }
+        }
+
+        // Si el ancho detectado cubre >80% del total → la detección horizontal falló
+        // (sucede cuando el fondo no es puro negro). Buscar borde más estricto:
+        // escanear DESDE EL CENTRO hacia afuera buscando dónde CESA el contenido.
+        if ((right - left) > w * 0.80) {
+            const cx = Math.floor(w / 2);
+            left  = Math.floor(w * 0.05);
+            right = Math.floor(w * 0.95);
+            for (let x = cx; x >= 0; x -= STEP) {
+                if (colDens(x, y0, y1) < 0.03) { left = x + STEP; break; }
+            }
+            for (let x = cx; x < w; x += STEP) {
+                if (colDens(x, y0, y1) < 0.03) { right = x - STEP; break; }
+            }
+        }
+
+        // Banda horizontal central del rect encontrado (evita bordes con sombras)
+        const bandL = left  + Math.floor((right - left) * 0.12);
+        const bandR = right - Math.floor((right - left) * 0.12);
+
+        // --- Borde superior: desde 1% hacia abajo ---
+        let top = Math.floor(h * 0.01);
+        for (let y = Math.floor(h * 0.01); y < Math.floor(h * 0.5); y += STEP) {
+            if (rowDens(y, bandL, bandR) > DENS) { top = y; break; }
+        }
+
+        // --- Borde inferior: desde 82% hacia arriba (evitar controles Meet) ---
+        let bottom = Math.floor(h * 0.82);
+        for (let y = Math.floor(h * 0.82); y > top + 50; y -= STEP) {
+            if (rowDens(y, bandL, bandR) > DENS) { bottom = y; break; }
+        }
+
+        const rw = right - left;
+        const rh = bottom - top;
+
+        // Validación: rect debe tener tamaño mínimo razonable
+        if (rw < 60 || rh < 60 || rw > w * 0.90) {
+            const sv = JSON.parse(localStorage.getItem('habitCropAuto') || 'null');
+            if (sv && sv.imgW === w && sv.imgH === h) return { x: sv.x, y: sv.y, w: sv.w, h: sv.h };
+            // Fallback: centro portrait (típico Meet con 1 participante)
+            return {
+                x: Math.floor(w * 0.31),
+                y: Math.floor(h * 0.02),
+                w: Math.floor(w * 0.38),
+                h: Math.floor(h * 0.88)
+            };
+        }
+
+        return { x: left, y: top, w: rw, h: rh };
+    }
+
+    /* === DETECTOR DEL CUADRO CON LA CÁMARA ENCENDIDA (mismo algoritmo del visualizador) === */
+    let detCanvas = null, detCtx = null;
+    let cuadroVisor = null;    // el cuadro (en fracciones) que el visualizador tiene enfocado en este momento
+    let ajusteCuadro = true;   // lo cambia el visualizador: true = "Ajuste: cuadro de cámara"
+function detectarCuadroCamara(video, sinMargen) {
+      var vw = video.width, vh = video.height;
+      if (!vw || !vh) { return null; }
+      var W = 384, H = Math.max(16, Math.round(W * vh / vw));
+      if (!detCanvas) { detCanvas = document.createElement('canvas'); detCtx = detCanvas.getContext('2d', { willReadFrequently: true }); }
+      detCanvas.width = W; detCanvas.height = H; detCtx.imageSmoothingEnabled = false;   // sin suavizar: conserva la textura propia del video
+      var d;
+      try { detCtx.drawImage(video, 0, 0, W, H); d = detCtx.getImageData(0, 0, W, H).data; } catch (e) { return null; }
+      var B = 4, bw = Math.floor(W / B), bh = Math.floor(H / B), total = bw * bh;
+      var plano = new Uint8Array(total), desvs = new Float32Array(total), mr = new Float32Array(total), mg = new Float32Array(total), mb = new Float32Array(total);
+      var bx, by, x, y, k;
+      for (by = 0; by < bh; by++) {
+        for (bx = 0; bx < bw; bx++) {
+          var sl = 0, sl2 = 0, sr = 0, sg = 0, sb = 0, n = 0;
+          for (y = 0; y < B; y++) {
+            for (x = 0; x < B; x++) {
+              var i = ((by * B + y) * W + (bx * B + x)) * 4;
+              var l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              sl += l; sl2 += l * l; sr += d[i]; sg += d[i + 1]; sb += d[i + 2]; n++;
+            }
+          }
+          var media = sl / n, desv = Math.sqrt(Math.max(0, sl2 / n - media * media)), idx = by * bw + bx;
+          mr[idx] = sr / n; mg[idx] = sg / n; mb[idx] = sb / n;
+          desvs[idx] = desv;
+          plano[idx] = desv < 2 ? 1 : 0;
+        }
+      }
+      // Colores planos dominantes (fondo de Meet, cuadros con avatar, franjas negras): ocupan > 6% de la imagen
+      var grupos = [];
+      for (k = 0; k < total; k++) {
+        if (!plano[k]) { continue; }
+        var g, enc = null;
+        for (g = 0; g < grupos.length; g++) {
+          var dr = grupos[g].r - mr[k], dg = grupos[g].g - mg[k], db = grupos[g].b - mb[k];
+          if (dr * dr + dg * dg + db * db < 14 * 14) { enc = grupos[g]; break; }
+        }
+        if (enc) { enc.n++; } else if (grupos.length < 60) { grupos.push({ r: mr[k], g: mg[k], b: mb[k], n: 1 }); }
+      }
+      var fondos = grupos.filter(function (q) { return q.n > total * 0.06; });
+      var video = new Uint8Array(total);
+      for (k = 0; k < total; k++) {
+        if (desvs[k] >= 4) { video[k] = 1; continue; }      // mucha variación: es imagen real (el ruido de compresión de Meet queda por debajo)
+        var esFondo = false, f;
+        for (f = 0; f < fondos.length; f++) {
+          var er = fondos[f].r - mr[k], eg = fondos[f].g - mg[k], eb = fondos[f].b - mb[k];
+          if (er * er + eg * eg + eb * eb < 16 * 16) { esFondo = true; break; }
+        }
+        video[k] = esFondo ? 0 : 1;
+      }
+      // Densidad: un bloque cuenta solo si la mayoría de su vecindario también es video (descarta texto e íconos sueltos)
+      var den = new Uint8Array(total), dx, dy;
+      for (by = 0; by < bh; by++) {
+        for (bx = 0; bx < bw; bx++) {
+          var c = 0, t = 0;
+          for (dy = -1; dy <= 1; dy++) {
+            for (dx = -1; dx <= 1; dx++) {
+              var xx = bx + dx, yy = by + dy;
+              if (xx < 0 || yy < 0 || xx >= bw || yy >= bh) { continue; }
+              t++; c += video[yy * bw + xx];
+            }
+          }
+          den[by * bw + bx] = (c / t >= 0.6) ? 1 : 0;
+        }
+      }
+      // Erosión: quita puentes finos (barra de botones, textos) que pegan el cuadro con otras cosas
+      var ero = new Uint8Array(total), R = 2;
+      for (by = 0; by < bh; by++) {
+        for (bx = 0; bx < bw; bx++) {
+          var todo = 1;
+          for (dy = -R; dy <= R && todo; dy++) {
+            for (dx = -R; dx <= R; dx++) {
+              var ex2 = bx + dx, ey2 = by + dy;
+              if (ex2 < 0 || ey2 < 0 || ex2 >= bw || ey2 >= bh) { continue; }
+              if (!den[ey2 * bw + ex2]) { todo = 0; break; }
+            }
+          }
+          ero[by * bw + bx] = todo;
+        }
+      }
+      den = ero;
+      // Componente conexo más grande
+      var vis = new Uint8Array(total), mejor = null, comp = new Int32Array(total), idComp = 0;
+      for (k = 0; k < total; k++) {
+        if (!den[k] || vis[k]) { continue; }
+        var pila = [k], area = 0, x0 = bw, y0 = bh, x1 = 0, y1 = 0;
+        vis[k] = 1; idComp++; comp[k] = idComp;
+        while (pila.length) {
+          var p = pila.pop(), px = p % bw, py = (p - px) / bw;
+          area++;
+          if (px < x0) { x0 = px; } if (px > x1) { x1 = px; } if (py < y0) { y0 = py; } if (py > y1) { y1 = py; }
+          var vec = [[px - 1, py], [px + 1, py], [px, py - 1], [px, py + 1]], q;
+          for (q = 0; q < 4; q++) {
+            var nx = vec[q][0], ny = vec[q][1];
+            if (nx < 0 || ny < 0 || nx >= bw || ny >= bh) { continue; }
+            var ni = ny * bw + nx;
+            if (den[ni] && !vis[ni]) { vis[ni] = 1; comp[ni] = idComp; pila.push(ni); }
+          }
+        }
+        if (!mejor || area > mejor.area) { mejor = { id: idComp, area: area, x0: x0, y0: y0, x1: x1, y1: y1 }; }
+      }
+      if (!mejor) { return null; }
+      // Afinar: si el cuadro quedó pegado a una barra (botones de Meet) o a una cola, se queda solo con el rectángulo del video
+      (function () {
+        var rc = [], yy2, xx2, wm, lim, ya = -1, yb = -1, runA = -1, mejorRun = null, cc;
+        for (yy2 = mejor.y0; yy2 <= mejor.y1; yy2++) { var cnt = 0; for (xx2 = mejor.x0; xx2 <= mejor.x1; xx2++) { if (comp[yy2 * bw + xx2] === mejor.id) { cnt++; } } rc.push(cnt); }
+        var orden = rc.filter(function (v) { return v > 0; }).sort(function (a, b) { return a - b; });
+        if (!orden.length) { return; }
+        wm = orden[Math.floor(orden.length * 0.5)];
+        lim = wm * 1.3;
+        for (yy2 = 0; yy2 <= rc.length; yy2++) {
+          var bueno = yy2 < rc.length && rc[yy2] >= wm * 0.5 && rc[yy2] <= lim;
+          if (bueno && runA < 0) { runA = yy2; }
+          if (!bueno && runA >= 0) { if (!mejorRun || (yy2 - runA) > mejorRun.n) { mejorRun = { a: runA, n: yy2 - runA }; } runA = -1; }
+        }
+        if (!mejorRun) { return; }
+        ya = mejor.y0 + mejorRun.a; yb = mejor.y0 + mejorRun.a + mejorRun.n - 1;
+        var nx0 = bw, nx1 = 0, altura = yb - ya + 1;
+        for (xx2 = mejor.x0; xx2 <= mejor.x1; xx2++) {
+          cc = 0; for (yy2 = ya; yy2 <= yb; yy2++) { if (comp[yy2 * bw + xx2] === mejor.id) { cc++; } }
+          if (cc >= altura * 0.5) { if (xx2 < nx0) { nx0 = xx2; } if (xx2 > nx1) { nx1 = xx2; } }
+        }
+        if (nx1 < nx0) { return; }
+        var areaN = 0; for (yy2 = ya; yy2 <= yb; yy2++) { for (xx2 = nx0; xx2 <= nx1; xx2++) { if (comp[yy2 * bw + xx2] === mejor.id) { areaN++; } } }
+        mejor = { id: mejor.id, area: areaN, x0: nx0, y0: ya, x1: nx1, y1: yb };
+      })();
+      var caja = (mejor.x1 - mejor.x0 + 1) * (mejor.y1 - mejor.y0 + 1);
+      if (mejor.area < total * 0.015 || mejor.area < caja * 0.6) { return null; }         // muy pequeño o no es un rectángulo lleno
+      if ((mejor.x1 - mejor.x0 + 1 + 2 * R) * (mejor.y1 - mejor.y0 + 1 + 2 * R) > total * 0.9) { return null; }   // ya ocupa casi todo: no hay nada que recortar
+      var ax0 = Math.max(0, mejor.x0 - R), ay0 = Math.max(0, mejor.y0 - R);       // se devuelve lo que quitó la erosión
+      var ax1 = Math.min(bw - 1, mejor.x1 + R), ay1 = Math.min(bh - 1, mejor.y1 + R);
+      // Recorte fino: quita filas/columnas de los bordes que no son imagen continua (barra de botones, huecos con el fondo)
+      function filaVideo(yy, a, b) { var c2 = 0, u; for (u = a; u <= b; u++) { c2 += video[yy * bw + u]; } return c2 / (b - a + 1); }
+      function colVideo(xx, a, b) { var c2 = 0, u; for (u = a; u <= b; u++) { c2 += video[u * bw + xx]; } return c2 / (b - a + 1); }
+      var t, minF = 0.82;
+      for (t = 0; t < 14 && ay1 - ay0 > 6 && filaVideo(ay1, ax0, ax1) < minF; t++) { ay1--; }
+      for (t = 0; t < 14 && ay1 - ay0 > 6 && filaVideo(ay0, ax0, ax1) < minF; t++) { ay0++; }
+      for (t = 0; t < 14 && ax1 - ax0 > 6 && colVideo(ax1, ay0, ay1) < minF; t++) { ax1--; }
+      for (t = 0; t < 14 && ax1 - ax0 > 6 && colVideo(ax0, ay0, ay1) < minF; t++) { ax0++; }
+      // Barra de botones pegada: sus filas tienen "imagen" también a los lados del video (el video, en cambio, está rodeado de fondo plano)
+      function flancos(yy) {
+        var cl = 0, nl = 0, cr = 0, nr = 0, u;
+        for (u = Math.max(0, ax0 - 4); u < ax0 - 1; u++) { nl++; cl += video[yy * bw + u]; }
+        for (u = ax1 + 2; u <= Math.min(bw - 1, ax1 + 4); u++) { nr++; cr += video[yy * bw + u]; }
+        return (nl >= 2 && nr >= 2) ? Math.min(cl / nl, cr / nr) : 0;   // la barra se extiende a AMBOS lados; un cuadro vecino solo a uno
+      }
+      var topeFlanco = Math.floor((ay1 - ay0 + 1) * 0.25);
+      for (t = 0; t < topeFlanco && flancos(ay1) >= 0.3; t++) { ay1--; }
+      for (t = 0; t < topeFlanco && flancos(ay0) >= 0.3; t++) { ay0++; }
+      // Crece hacia afuera mientras el borde siga teniendo imagen (el video oscuro del borde se parece al fondo)
+      function fracVideo(ca, cb, fijo, horizontal) {
+        var cnt = 0, tot = 0, u;
+        for (u = ca; u <= cb; u++) { tot++; if (video[horizontal ? fijo * bw + u : u * bw + fijo]) { cnt++; } }
+        return tot ? cnt / tot : 0;
+      }
+      var paso;
+      for (paso = 0; paso < 10; paso++) {
+        var creció = false;
+        if (ax1 + 1 < bw && fracVideo(ay0, ay1, ax1 + 1, false) >= 0.2) { ax1++; creció = true; }
+        if (ax0 - 1 >= 0 && fracVideo(ay0, ay1, ax0 - 1, false) >= 0.2) { ax0--; creció = true; }
+        if (paso < 3 && ay1 + 1 < bh && flancos(ay1 + 1) < 0.3 && fracVideo(ax0, ax1, ay1 + 1, true) >= 0.85) { ay1++; creció = true; }
+        if (paso < 3 && ay0 - 1 >= 0 && flancos(ay0 - 1) < 0.3 && fracVideo(ax0, ax1, ay0 - 1, true) >= 0.85) { ay0--; creció = true; }
+        if (!creció) { break; }
+      }
+      var mx = 0, my = 0;   // enfoque ajustado al video, sin márgenes (como la captura)
+      var px0 = Math.max(0, ax0 - mx), py0 = Math.max(0, ay0 - my);
+      var px1 = Math.min(bw, ax1 + 1 + mx), py1 = Math.min(bh, ay1 + 1 + my);
+      var ex = vw / bw, ey = vh / bh;
+      return {
+        x: px0 * ex, y: py0 * ey, w: (px1 - px0) * ex, h: (py1 - py0) * ey,
+        l: { x: ax0 * ex, y: ay0 * ey, w: (ax1 - ax0 + 1) * ex, h: (ay1 - ay0 + 1) * ey, vw: vw, vh: vh }   // el cuadro sin márgenes (lo usa la captura)
+      };
+    }
+
+
+    async function capturarFrameCanvas(track) {
+        if (typeof ImageCapture !== 'undefined') {
+            try {
+                if (!imageCaptureCaptura || trackCaptura !== track) {
+                    imageCaptureCaptura = new ImageCapture(track);
+                    trackCaptura = track;
+                }
+                const bmp = await imageCaptureCaptura.grabFrame();
+                const fullCanvas = Object.assign(document.createElement('canvas'),
+                    { width: bmp.width, height: bmp.height });
+                fullCanvas.getContext('2d').drawImage(bmp, 0, 0);
+                bmp.close();
+                return fullCanvas;
+            } catch (eIc) {
+                imageCaptureCaptura = null;
+            }
+        }
+        const settings = track.getSettings();
+        const W = settings.width || 1280;
+        const H = settings.height || 720;
+        const video = document.createElement('video');
+        video.srcObject = new MediaStream([track]);
+        video.muted = true;
+        video.playsInline = true;
+        await video.play();
+        const vw = video.videoWidth || W;
+        const vh = video.videoHeight || H;
+        const fullCanvas = Object.assign(document.createElement('canvas'), { width: vw, height: vh });
+        fullCanvas.getContext('2d').drawImage(video, 0, 0, vw, vh);
+        video.pause();
+        video.srcObject = null;
+        return fullCanvas;
+    }
+
+    async function tomarCaptura() {
+        if (!screenStream || !screenStream.active) {
+            alert('⚠️ Primero activa los permisos y la pantalla.');
+            return;
+        }
+        const track = screenStream.getVideoTracks()[0];
+        if (!track) {
+            alert('⚠️ No hay pista de video activa.');
+            return;
+        }
+        // Respuesta instantánea: el aviso sale al pulsar, antes de procesar la imagen
+        avisoCapturada();
+        try {
+            // 1. Capturar frame completo de inmediato (resolución original de lo compartido)
+            const fullCanvas = await capturarFrameCanvas(track);
+
+            // 2. Qué recortar: con "Ajuste: cuadro de cámara" se toma EL MISMO cuadro que se ve centrado en el
+            //    visualizador (sin márgenes); con "pantalla completa" se toma toda la pantalla compartida.
+            let cropX = 0, cropY = 0, cropW = fullCanvas.width, cropH = fullCanvas.height;
+            if (ajusteCuadro) {
+                let r = null;
+                if (cuadroVisor) {   // el MISMO cuadro que se ve enfocado en el visualizador
+                    r = { x: cuadroVisor.fx * fullCanvas.width, y: cuadroVisor.fy * fullCanvas.height,
+                          w: cuadroVisor.fw * fullCanvas.width, h: cuadroVisor.fh * fullCanvas.height };
+                }
+                if (!r) { r = detectarCuadroCamara(fullCanvas, true); }
+                if (!r) { r = detectarVideoRect(fullCanvas); }   // respaldo: método anterior
+                try {
+                    localStorage.setItem('habitCropAuto', JSON.stringify({ x: r.x, y: r.y, w: r.w, h: r.h, imgW: fullCanvas.width, imgH: fullCanvas.height }));
+                } catch (e) {}
+                // El cuadro ya es el video solo (sin barra de botones ni franjas): se toma tal cual
+                cropX = Math.max(0, Math.min(fullCanvas.width - 1, Math.round(r.x)));
+                cropY = Math.max(0, Math.min(fullCanvas.height - 1, Math.round(r.y)));
+                cropW = Math.max(1, Math.min(fullCanvas.width - cropX, Math.round(r.w)));
+                cropH = Math.max(1, Math.min(fullCanvas.height - cropY, Math.round(r.h)));
+            }
+
+            // 3. Salida en calidad Full HD: si el recorte es más pequeño que 1920x1080 se amplía (sin deformar) hasta llenarlo
+            const escala = Math.min(4, Math.max(1, Math.min(1920 / cropW, 1080 / cropH)));
+            const out  = document.createElement('canvas');
+            out.width  = Math.round(cropW * escala);
+            out.height = Math.round(cropH * escala);
+            const octx = out.getContext('2d');
+            octx.imageSmoothingEnabled = true;
+            octx.imageSmoothingQuality = 'high';
+            octx.drawImage(fullCanvas, cropX, cropY, cropW, cropH, 0, 0, out.width, out.height);
+
+            // 4. Nombre del archivo con zona activa y fecha (sin colisiones en capturas rápidas)
+            const zona = zonaActual || 'Pantalla';
+            const base = 'Captura_' + zona + '_' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+            if (base === ultimaCapturaBase) {
+                seqCapturaMismoSeg++;
+            } else {
+                ultimaCapturaBase = base;
+                seqCapturaMismoSeg = 0;
+            }
+            const nombre = base + (seqCapturaMismoSeg ? '_' + (seqCapturaMismoSeg + 1) : '') + '.png';
+
+            // 6. Descargar PNG sin pérdida y liberar memoria del objeto URL
+            out.toBlob(blob => {
+                if (!blob) return;
+                const url = URL.createObjectURL(blob);
+                ejecutarDescarga(url, nombre);
+                setTimeout(() => URL.revokeObjectURL(url), 10000);
+            }, 'image/png');
+
+        } catch (err) {
+            console.error('Error al capturar:', err);
+            quitarAvisoCapturada();
+            alert('No se pudo capturar: ' + (err.message || err));
+        }
+    }
+    /* === HISTORIAL PERSISTENTE (sobrevive a cerrar o recargar la pestaña) === */
+    const MAX_VIDEOS_GUARDADOS = 100;
+
+    function textoHora(ts) {
+        const d = new Date(ts);
+        const hora = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        return d.toDateString() === new Date().toDateString()
+            ? hora
+            : d.toLocaleDateString([], { day: '2-digit', month: '2-digit' }) + ' ' + hora;
+    }
+
+    function agregarItemHistorial(reg, alFinal) {
+        const url = URL.createObjectURL(reg.blob);
+        const item = document.createElement('div');
+        item.className = 'item-descarga';
+        item.setAttribute('data-id', reg.id);
+        item.innerHTML = `
+            <span>📹 <strong>${reg.nombreZona}</strong> (${textoHora(reg.timestamp)})</span>
+            <span class="acciones-item">
+                <button class="btn-redescargar" data-url="${url}" data-nombre="${reg.nombreArchivo}">⬇️ Descargar</button>
+                <button class="btn-borrar" data-id="${reg.id}" title="Quitar de la lista">🗑️</button>
+            </span>
+        `;
+        if (alFinal) listaDescargas.appendChild(item); else listaDescargas.prepend(item);
+        return url;
+    }
+
+    async function guardarVideoTerminado(reg) {
+        try {
+            const db = await obtenerDB();
+            await new Promise((resolve, reject) => {
+                const tx = db.transaction('videos', 'readwrite');
+                tx.objectStore('videos').put(reg);
+                tx.oncomplete = resolve;
+                tx.onerror = () => reject(tx.error);
+            });
+            await podarVideosViejos();
+        } catch (e) {
+            console.error('No se pudo guardar el video en el historial:', e);
+        }
+    }
+
+    async function listarVideosGuardados() {
+        const db = await obtenerDB();
+        return new Promise((resolve, reject) => {
+            const req = db.transaction('videos', 'readonly').objectStore('videos').getAll();
+            req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.timestamp - a.timestamp));
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    async function podarVideosViejos() {
+        const todos = await listarVideosGuardados();
+        if (todos.length <= MAX_VIDEOS_GUARDADOS) return;
+        const db = await obtenerDB();
+        const tx = db.transaction('videos', 'readwrite');
+        todos.slice(MAX_VIDEOS_GUARDADOS).forEach(v => tx.objectStore('videos').delete(v.id));
+        document.querySelectorAll('#listaDescargas .item-descarga').forEach(el => {
+            if (todos.slice(MAX_VIDEOS_GUARDADOS).some(v => v.id === el.getAttribute('data-id'))) el.remove();
+        });
+    }
+
+    async function borrarVideoGuardado(id, elemento) {
+        try {
+            const db = await obtenerDB();
+            db.transaction('videos', 'readwrite').objectStore('videos').delete(id);
+        } catch (e) {}
+        if (elemento) elemento.remove();
+    }
+
+    async function cargarHistorialGuardado() {
+        try {
+            const videos = await listarVideosGuardados();
+            videos.forEach(v => agregarItemHistorial(v, true));
+        } catch (e) {
+            console.error('No se pudo leer el historial guardado:', e);
+        }
+    }
+
+    function descargarVideo(blob, nombreZona) {
+        const nombreArchivo = `${nombreZona}.webm`;
+        const reg = {
+            id: 'v_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            nombreZona: nombreZona,
+            nombreArchivo: nombreArchivo,
+            blob: blob,
+            timestamp: Date.now()
+        };
+        const url = agregarItemHistorial(reg, false);
+        ejecutarDescarga(url, nombreArchivo);
+        guardarVideoTerminado(reg);
+    }
+
+    function ejecutarDescarga(url, nombreArchivo) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = nombreArchivo;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    }
+</script>
+
+</body>
+</html>
