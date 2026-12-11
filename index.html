@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Habi Workspace</title>
+  <link rel="icon" type="image/png" href="https://drive.google.com/uc?id=1Q4kse7WXNq049i-oY5jUtS4S0IX-3znf&export=download&format=.png">
+  <link rel="preconnect" href="https://script.google.com">
+  <style>
+    html, body { margin: 0; height: 100%; background: #f3f4f6; font-family: 'Segoe UI', Arial, sans-serif; }
+    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+    #abrir { position: fixed; right: 10px; bottom: 10px; z-index: 5; background: #7e22ce; color: #fff; text-decoration: none;
+             font-size: 12px; padding: 6px 10px; border-radius: 8px; opacity: .35; transition: opacity .2s; }
+    #abrir:hover { opacity: 1; }
+  </style>
+</head>
+<body>
+  <iframe id="app" title="Habi Workspace"
+          allow="clipboard-read; clipboard-write; fullscreen; microphone; camera; display-capture"
+          referrerpolicy="no-referrer-when-downgrade"></iframe>
+  <a id="abrir" target="_blank" rel="noopener" title="Si no carga, ábrelo en una pestaña nueva">Abrir en pestaña nueva ↗</a>
+
+  <script>
+    // Enlace de tu Web App de Habi Workspace en Apps Script (el mismo de siempre).
+    var URL_APP = 'https://script.google.com/a/macros/habi.co/s/AKfycbzZzxjflUKWiYOlrnFL4tLjV0T9lqH1RidKEGgzQw1IzKD-4thg9FFpy4SqU21XvkRB/exec';
+
+    // Si abres esta página con parámetros (?visita=... o ?agenda=...), se pasan a la app.
+    var destino = URL_APP + (location.search || '');
+    document.getElementById('app').src = destino;
+    document.getElementById('abrir').href = destino;
+  </script>
+</body>
+</html>
